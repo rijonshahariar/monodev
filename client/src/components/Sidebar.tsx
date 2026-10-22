@@ -10,7 +10,6 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import type { Message, Project, Version } from "../types";
-import api from "@/config/axios";
 
 interface SidebarProps {
     isMenuOpen: boolean;
@@ -30,85 +29,19 @@ const Sidebar = ({
     const messageRef = useRef<HTMLDivElement>(null);
     const [input, setInput] = useState("");
 
-    const fetchProject = async () => {
-        try {
-            const { data } = await api.get(`/api/user/project/${project.id}`);
-            setProject(data.project);
-        } catch (error: any) {
-            toast.error(
-                error?.response?.data?.message ||
-                    error.message ||
-                    "Something went wrong"
-            );
-            console.error(error);
-        }
+    const handleRollback = (versionId: string) => {
+        void versionId;
+        toast.info("Demo mode: rollback is disabled without backend access.");
     };
 
-    const handleRollback = async (versionId: string) => {
-        try {
-            const confirm = window.confirm(
-                "Are you sure you want to rollback to this version?"
-            );
-            if (!confirm) return;
-
-            setIsGenerating(true);
-
-            const { data } = await api.get(
-                `/api/project/rollback/${project.id}/${versionId}`
-            );
-
-            const { data: data2 } = await api.get(
-                `/api/user/project/${project.id}`
-            );
-
-            setProject(data2.project);
-
-            toast.success(data.message);
-
-            setIsGenerating(false);
-        } catch (error: any) {
-            setIsGenerating(false);
-            toast.error(
-                error?.response?.data?.message ||
-                    error.message ||
-                    "Something went wrong"
-            );
-            console.error(error);
-        }
-    };
-
-    const handleRevisions = async (e: FormEvent) => {
+    const handleRevisions = (e: FormEvent) => {
         e.preventDefault();
 
-        let interval: number | undefined;
-        try {
-            setIsGenerating(true);
-            interval = setInterval(() => {
-                fetchProject();
-            }, 10000);
+        if (!input.trim()) return;
 
-            const { data } = await api.post(
-                `/api/project/revision/${project.id}`,
-                { message: input }
-            );
-
-            fetchProject();
-
-            toast.success(data.message);
-
-            setInput("");
-            clearInterval(interval);
-            setIsGenerating(false);
-        } catch (error: any) {
-            setIsGenerating(false);
-            toast.error(
-                error?.response?.data?.message ||
-                    error.message ||
-                    "Something went wrong"
-            );
-            console.error(error);
-            clearInterval(interval);
-        }
+        toast.info("Demo mode: project revisions are disabled without backend access.");
+        setInput("");
+        setIsGenerating(false);
     };
 
     useEffect(() => {
@@ -126,7 +59,6 @@ const Sidebar = ({
             }`}
         >
             <div className="flex flex-col h-full">
-                {/* Message Container */}
                 <div className="flex-1 overflow-y-auto no-scrollbar px-3 flex flex-col gap-4">
                     {[...project.conversation, ...project.versions]
                         .sort(
@@ -240,7 +172,6 @@ const Sidebar = ({
                     <div ref={messageRef} />
                 </div>
 
-                {/* Input Area */}
                 <form onSubmit={handleRevisions} className="m-3 relative">
                     <div className="flex items-center gap-2">
                         <textarea
