@@ -28,11 +28,11 @@ const Navbar = () => {
         }
     };
 
-    useEffect(() => {
-        if (session?.user) {
-            getCredits();
-        }
-    }, [session?.user]);
+     useEffect(() => {
+            if (session?.user) {
+                getCredits();
+            }
+        }, [session?.user]);
 
     return (
         <>

@@ -1,45 +1,43 @@
-import api from "@/config/axios";
-import { authClient } from "@/lib/auth-client";
-
 import { Loader2Icon } from "lucide-react";
-import { useState, type FormEvent } from "react";
-import { useNavigate } from "react-router-dom";
-import { toast } from "sonner";
+import { useEffect, useState, type FormEvent } from "react";
 
 const Home = () => {
     const [input, setInput] = useState("");
     const [loading, setLoading] = useState(false);
-    const { data: session } = authClient.useSession();
-    const navigate = useNavigate();
+    const placeholders = [
+        "Build a MVP for my startup...",
+        "Build a modern SaaS landing page...",
+        "Create a portfolio with dark aesthetics...",
+        "Design an elegant restaurant website...",
+        "Create an admin panel...",
+    ];
 
-    const onSubmitHandler = async (e: FormEvent<HTMLFormElement>) => {
-        e.preventDefault();
+    const [placeholder, setPlaceholder] = useState("");
+    const [isDeleting, setIsDeleting] = useState(false);
+    const [index, setIndex] = useState(0);
 
-        try {
-            if (!session?.user) {
-                return toast.error("Please sign in to create a project.");
-            } else if (!input.trim()) {
-                return toast.error("Please enter a message.");
-            }
+    useEffect(() => {
+        const currentText = placeholders[index];
+        let timeout: ReturnType<typeof setTimeout>;
 
-            setLoading(true);
-
-            const { data } = await api.post("/api/user/project", {
-                initial_prompt: input,
-            });
-
-            setLoading(false);
-
-            navigate(`/projects/${data.projectId}`);
-        } catch (error: any) {
-            toast.error(
-                error?.response?.data?.message ||
-                    error?.message ||
-                    "Something went wrong"
-            );
-            console.error(error);
+        if (!isDeleting && placeholder.length < currentText.length) {
+            timeout = setTimeout(() => {
+                setPlaceholder(currentText.substring(0, placeholder.length + 1));
+            }, 45);
+        } else if (isDeleting && placeholder.length > 0) {
+            timeout = setTimeout(() => {
+                setPlaceholder(currentText.substring(0, placeholder.length - 1));
+            }, 25);
+        } else if (!isDeleting && placeholder.length === currentText.length) {
+            timeout = setTimeout(() => setIsDeleting(true), 1800);
+        } else if (isDeleting && placeholder.length === 0) {
+            setIsDeleting(false);
+            setIndex((prev) => (prev + 1) % placeholders.length);
         }
-    };
+
+        return () => clearTimeout(timeout);
+    }, [placeholder, isDeleting, index]);
+
 
     return (
         <section className="flex flex-col items-center text-white text-sm pb-20 px-4 font-poppins">
@@ -72,7 +70,7 @@ const Home = () => {
             </a>
 
             <h1 className="text-center text-[40px] leading-[48px] md:text-6xl md:leading-[70px] mt-4 font-semibold max-w-3xl">
-                Turn thoughts into websites instantly, with AI.
+                Turn your ideas into websites in seconds, with AI.
             </h1>
 
             <p className="text-center text-base max-w-md mt-2">
@@ -81,19 +79,19 @@ const Home = () => {
             </p>
 
             <form
-                onSubmit={onSubmitHandler}
                 className="bg-white/10 max-w-2xl w-full rounded-xl p-4 mt-10 border border-emerald-600/70 focus-within:ring-2 ring-emerald-500 transition-all"
             >
                 <textarea
+
                     onChange={(e) => setInput(e.target.value)}
                     className="bg-transparent text-lg outline-none text-gray-300 resize-none w-full"
                     rows={4}
-                    placeholder="Describe your presentation in detail"
+                    placeholder={placeholder}
                     required
                 />
                 <button className="ml-auto flex text-lg items-center gap-2 bg-gradient-to-r from-emerald-500 to-green-600 rounded-md px-4 py-2">
                     {!loading ? (
-                        "Create with AI"
+                        "✦ Create with AI"
                     ) : (
                         <>
                             Creating{" "}
@@ -104,7 +102,7 @@ const Home = () => {
             </form>
 
             <div className="brightness-0 invert flex flex-wrap items-center justify-center gap-16 md:gap-20 mx-auto mt-16">
-                <img 
+                <img
                     className="max-w-28 md:max-w-32"
                     src="/src/assets/driftlab.svg"
                     alt="Framer logo"
@@ -130,6 +128,8 @@ const Home = () => {
                     alt="Walmart logo"
                 />
             </div>
+
+
         </section>
     );
 };

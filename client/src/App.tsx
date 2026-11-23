@@ -28,6 +28,10 @@ const App = () => {
         (pathname.startsWith("/projects/") && pathname !== "/projects") ||
         pathname.startsWith("/preview/") ||
         pathname.startsWith("/view/");
+    const hideFooter =
+        (pathname.startsWith("/projects/") && pathname !== "/projects") ||
+        pathname.startsWith("/preview/") ||
+        pathname.startsWith("/view/") || pathname === "/";
 
     return (
         <div>
@@ -49,7 +53,7 @@ const App = () => {
                 <Route path="/account/settings" element={<Settings />} />
                 <Route path="/loading" element={<Loading />} />
             </Routes>
-             <Footer/>
+            {!hideFooter && <Footer />}
         </div>
     );
 };

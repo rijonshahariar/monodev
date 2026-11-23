@@ -1,100 +1,40 @@
-import { useEffect, useState } from "react";
-import { Loader2Icon, PlusIcon, TrashIcon } from "lucide-react";
+import { useState } from "react";
+import { PlusIcon } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import { toast } from "sonner";
 
+import { dummyProjects } from "../assets/assets";
 import type { Project } from "../types";
-import Footer from "../components/Footer";
-import api from "@/config/axios";
-import { authClient } from "@/lib/auth-client";
 
 const MyProjects = () => {
-    const [loading, setLoading] = useState(true);
-    const [projects, setProjects] = useState<Project[]>([]);
+    const [projects] = useState<Project[]>(dummyProjects);
     const navigate = useNavigate();
-    const { data: session, isPending } = authClient.useSession();
-
-    const fetchProjects = async () => {
-        try {
-            const { data } = await api.get("/api/user/projects");
-            setProjects(data.projects);
-            setLoading(false);
-        } catch (error: any) {
-            toast.error(
-                error?.response?.data?.message ||
-                    error.message ||
-                    "Something went wrong"
-            );
-            console.error(error);
-            setLoading(false);
-        }
-    };
-
-    const deleteProject = async (projectId: string) => {
-        try {
-            const confirm = window.confirm(
-                "Are you sure you want to delete this project?"
-            );
-            if (!confirm) return;
-
-            const { data } = await api.delete(
-                `/api/project/delete/${projectId}`
-            );
-
-            toast.success(data.message);
-
-            fetchProjects();
-        } catch (error: any) {
-            toast.error(
-                error?.response?.data?.message ||
-                    error.message ||
-                    "Something went wrong"
-            );
-            console.error(error);
-        }
-    };
-
-    useEffect(() => {
-        if (session?.user && !isPending) {
-            fetchProjects();
-        } else if (!isPending && !session?.user) {
-            navigate("/");
-            toast.info("Please login to view your project");
-        }
-    }, [session?.user]);
 
     return (
         <>
             <div className="px-4 md:px-16 lg:px-24 xl:px-32">
-                {loading ? (
-                    <div className="flex items-center justify-center h-[80vh]">
-                        <Loader2Icon className="size-7 animate-spin text-indigo-700" />
-                    </div>
-                ) : projects.length > 0 ? (
+                {projects.length > 0 ? (
                     <div className="py-10 min-h-[80vh]">
                         <div className="flex items-center justify-between mb-12">
-                            <h1 className="text-2xl font-medium text-white">
-                                My Projects
-                            </h1>
+                            <h1 className="text-[40px] leading-[48px] md:text-6xl md:leading-[70px] font-semibold max-w-3xl">
+                                My Projects                            </h1>
                             <button
                                 onClick={() => navigate("/")}
-                                className="flex items-center gap-2 text-white px-3 sm:px-6 py-1 sm:py-2 rounded bg-gradient-to-br from-indigo-500 to-indigo-600 hover:opacity-90 active:scale-95 transition-all"
+                                className="flex items-center gap-2 text-white px-3 sm:px-6 py-1 sm:py-2 rounded bg-gradient-to-br from-emerald-500 to-emerald-600 hover:opacity-90 active:scale-95 transition-all"
                             >
                                 <PlusIcon size={18} /> Create New
                             </button>
                         </div>
 
-                        <div className="flex flex-wrap gap-3.5">
+                        <div className="flex flex-col gap-4">
                             {projects.map((project: Project) => (
                                 <div
-                                    onClick={() =>
-                                        navigate(`/projects/${project.id}`)
-                                    }
+                                    // onClick={() =>
+                                    //     navigate(`/projects/${project.id}`)
+                                    // }
                                     key={project.id}
-                                    className="relative group w-72 max-sm:mx-auto cursor-pointer bg-gray-900/60 border border-gray-700 rounded-lg overflow-hidden shadow-md group hover:shadow-indigo-700/30 hover:border-indigo-800/80 transition-all duration-300"
+                                    className="relative group w-full cursor-pointer bg-gray-900/60 border border-gray-700 rounded-lg overflow-hidden shadow-md hover:shadow-emerald-700/30 hover:border-emerald-800/80 transition-all duration-300 flex flex-col md:flex-row"
                                 >
-                                    {/* Desktop like mini preview */}
-                                    <div className="relative w-full h-40 bg-gray-900 overflow-hidden border-b border-gray-800">
+                                    <div className="relative w-full md:w-[360px] h-52 md:h-auto bg-gray-900 overflow-hidden border-b md:border-b-0 md:border-r border-gray-800">
                                         {project.current_code ? (
                                             <iframe
                                                 srcDoc={project.current_code}
@@ -111,25 +51,21 @@ const MyProjects = () => {
                                         )}
                                     </div>
 
-                                    {/* Project Details */}
-                                    <div className="p-4 text-white bg-gradient-to-b from-transparent to-transparent group-hover:from-indigo-950 transition-colors">
-                                        <div className="flex items-start justify-between">
-                                            <h2 className="text-lg font-medium line-clamp-2">
+                                    <div className="flex-1 p-4 md:p-5 text-white bg-gradient-to-b from-transparent to-transparent group-hover:from-emerald-950 transition-colors">
+                                        <div className="flex items-start justify-between gap-3">
+                                            <h2 className="text-lg md:text-xl font-medium line-clamp-2">
                                                 {project.name}
                                             </h2>
-                                            <button className="px-2.5 py-0.5 mt-1 ml-2 text-xs bg-gray-800 border border-gray-700 rounded-full">
+                                            <button className="px-2.5 py-0.5 mt-1 text-xs bg-gray-800 border border-gray-700 rounded-full whitespace-nowrap">
                                                 Website
                                             </button>
                                         </div>
 
-                                        <p className="text-gray-400 mt-1 text-sm line-clamp-2">
+                                        <p className="text-gray-400 mt-2 text-sm md:text-base line-clamp-2">
                                             {project.initial_prompt}
                                         </p>
 
-                                        <div
-                                            onClick={(e) => e.stopPropagation()}
-                                            className="flex justify-between items-center mt-6"
-                                        >
+                                        <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 mt-6">
                                             <span className="text-xs text-gray-500">
                                                 {new Date(
                                                     project.createdAt
@@ -147,26 +83,17 @@ const MyProjects = () => {
                                                     Preview
                                                 </button>
                                                 <button
-                                                    onClick={() =>
-                                                        navigate(
-                                                            `/projects/${project.id}`
-                                                        )
-                                                    }
+                                                    // onClick={() =>
+                                                    //     navigate(
+                                                    //         `/projects/${project.id}`
+                                                    //     )
+                                                    // }
                                                     className="px-3 py-1.5 bg-white/10 hover:bg-white/15 rounded-md transition-all"
                                                 >
                                                     Open
                                                 </button>
                                             </div>
                                         </div>
-                                    </div>
-
-                                    <div onClick={(e) => e.stopPropagation()}>
-                                        <TrashIcon
-                                            className="absolute top-3 right-3 scale-0 group-hover:scale-100 bg-white p-1.5 size-7 rounded text-red-500 text-xl cursor-pointer transition-all"
-                                            onClick={() =>
-                                                deleteProject(project.id)
-                                            }
-                                        />
                                     </div>
                                 </div>
                             ))}
@@ -179,15 +106,13 @@ const MyProjects = () => {
                         </h1>
                         <button
                             onClick={() => navigate("/")}
-                            className="text-white px-5 py-2 mt-5 rounded-md bg-indigo-500 hover:bg-indigo-600 active:scale-95 transition-all"
+                            className="text-white px-5 py-2 mt-5 rounded-md bg-emerald-500 hover:bg-emerald-600 active:scale-95 transition-all"
                         >
                             Create New Project
                         </button>
                     </div>
                 )}
             </div>
-
-            {/* <Footer /> */}
         </>
     );
 };
