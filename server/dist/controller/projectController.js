@@ -1,5 +1,5 @@
 import prisma from "../lib/prisma.js";
-import openai from "../config/openai.js";
+import { OPENROUTER_MODEL, OPENROUTER_REASONING, createOpenRouterChatCompletion, } from "../config/openai.js";
 // To make revisions
 export const makeRevision = async (req, res) => {
     const userId = req.userId;
@@ -57,8 +57,9 @@ export const makeRevision = async (req, res) => {
             },
         });
         // Enhance user prompt
-        const promptEnhanceResponse = await openai.chat.completions.create({
-            model: "kwaipilot/kat-coder-pro:free",
+        const promptEnhanceResponse = await createOpenRouterChatCompletion({
+            model: OPENROUTER_MODEL,
+            reasoning: OPENROUTER_REASONING,
             messages: [
                 {
                     role: "system",
@@ -95,8 +96,9 @@ export const makeRevision = async (req, res) => {
             },
         });
         // Generate website code
-        const codeGenerationResponse = await openai.chat.completions.create({
-            model: "kwaipilot/kat-coder-pro:free",
+        const codeGenerationResponse = await createOpenRouterChatCompletion({
+            model: OPENROUTER_MODEL,
+            reasoning: OPENROUTER_REASONING,
             messages: [
                 {
                     role: "system",

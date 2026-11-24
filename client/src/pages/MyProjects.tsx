@@ -1,18 +1,77 @@
-import { useState } from "react";
-import { PlusIcon } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Loader2Icon, PlusIcon, TrashIcon } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { toast } from "sonner";
 
-import { dummyProjects } from "../assets/assets";
 import type { Project } from "../types";
+import api from "@/config/axios";
+import { authClient } from "@/lib/auth-client";
 
 const MyProjects = () => {
-    const [projects] = useState<Project[]>(dummyProjects);
+    const [loading, setLoading] = useState(true);
+    const [projects, setProjects] = useState<Project[]>([]);
     const navigate = useNavigate();
+    const { data: session, isPending } = authClient.useSession();
+
+    const fetchProjects = async () => {
+        try {
+            const { data } = await api.get("/api/user/projects");
+            setProjects(data.projects);
+            setLoading(false);
+        } catch (error: any) {
+            toast.error(
+                error?.response?.data?.message ||
+                    error.message ||
+                    "Something went wrong"
+            );
+            console.error(error);
+            setLoading(false);
+        }
+    };
+
+    const deleteProject = async (projectId: string) => {
+        try {
+            const confirm = window.confirm(
+                "Are you sure you want to delete this project?"
+            );
+            if (!confirm) return;
+
+            const { data } = await api.delete(
+                `/api/project/delete/${projectId}`
+            );
+
+            toast.success(data.message);
+
+            fetchProjects();
+        } catch (error: any) {
+            toast.error(
+                error?.response?.data?.message ||
+                    error.message ||
+                    "Something went wrong"
+            );
+            console.error(error);
+        }
+    };
+
+    useEffect(() => {
+        if (session?.user && !isPending) {
+            fetchProjects();
+        } else if (!isPending && !session?.user) {
+            navigate("/");
+            toast.info("Please login to view your project");
+        }
+    }, [session?.user]);
 
     return (
         <>
             <div className="px-4 md:px-16 lg:px-24 xl:px-32">
-                {projects.length > 0 ? (
+                {loading ? (
+                    <div className="flex items-center justify-center h-[80vh]">
+                        <Loader2Icon className="size-7 animate-spin text-indigo-700" />
+                    </div>
+                ) :
+                
+                projects.length > 0 ? (
                     <div className="py-10 min-h-[80vh]">
                         <div className="flex items-center justify-between mb-12">
                             <h1 className="text-[40px] leading-[48px] md:text-6xl md:leading-[70px] font-semibold max-w-3xl">
@@ -83,17 +142,25 @@ const MyProjects = () => {
                                                     Preview
                                                 </button>
                                                 <button
-                                                    // onClick={() =>
-                                                    //     navigate(
-                                                    //         `/projects/${project.id}`
-                                                    //     )
-                                                    // }
+                                                    onClick={() =>
+                                                        navigate(
+                                                            `/projects/${project.id}`
+                                                        )
+                                                    }
                                                     className="px-3 py-1.5 bg-white/10 hover:bg-white/15 rounded-md transition-all"
                                                 >
                                                     Open
                                                 </button>
                                             </div>
                                         </div>
+                                    </div>
+                                     <div onClick={(e) => e.stopPropagation()}>
+                                        <TrashIcon
+                                            className="absolute top-3 right-3 scale-0 group-hover:scale-100 bg-white p-1.5 size-7 rounded text-red-500 text-xl cursor-pointer transition-all"
+                                            onClick={() =>
+                                                deleteProject(project.id)
+                                            }
+                                        />
                                     </div>
                                 </div>
                             ))}

@@ -3,7 +3,11 @@ import Stripe from "stripe";
 import "dotenv/config";
 
 import prisma from "../lib/prisma.js";
-import openai from "../config/openai.js";
+import {
+    OPENROUTER_MODEL,
+    OPENROUTER_REASONING,
+    createOpenRouterChatCompletion,
+} from "../config/openai.js";
 
 // Get the user credits
 export const getUserCredits = async (req: Request, res: Response) => {
@@ -105,8 +109,9 @@ export const createUserProject = async (req: Request, res: Response) => {
         res.json({ projectId: project.id });
 
         // Enhance user prompt
-        const promptEnhanceResponse = await openai.chat.completions.create({
-            model: "kwaipilot/kat-coder-pro:free",
+        const promptEnhanceResponse = await createOpenRouterChatCompletion({
+            model: OPENROUTER_MODEL,
+            reasoning: OPENROUTER_REASONING,
             messages: [
                 {
                     role: "system",
@@ -149,8 +154,9 @@ export const createUserProject = async (req: Request, res: Response) => {
         });
 
         // Generating website code
-        const codeGenerationResponse = await openai.chat.completions.create({
-            model: "kwaipilot/kat-coder-pro:free",
+        const codeGenerationResponse = await createOpenRouterChatCompletion({
+            model: OPENROUTER_MODEL,
+            reasoning: OPENROUTER_REASONING,
             messages: [
                 {
                     role: "system",

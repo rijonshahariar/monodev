@@ -6,5 +6,16 @@ if (!process.env.OPENROUTER_API_KEY) {
 const openai = new OpenAI({
     baseURL: "https://openrouter.ai/api/v1",
     apiKey: process.env.OPENROUTER_API_KEY,
+    maxRetries: 3,
+    timeout: 60000,
+    defaultHeaders: {
+        "HTTP-Referer": process.env.OPENROUTER_HTTP_REFERER,
+        "X-Title": process.env.OPENROUTER_APP_NAME || "MonoDev",
+    },
 });
+export const OPENROUTER_MODEL = "google/gemma-4-26b-a4b-it:free";
+export const OPENROUTER_REASONING = {
+    enabled: true,
+};
+export const createOpenRouterChatCompletion = (body) => openai.chat.completions.create(body);
 export default openai;
