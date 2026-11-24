@@ -134,8 +134,8 @@ export const makeRevision = async (req: Request, res: Response) => {
                     - Use Tailwind utility classes for all styling changes.
                     - Include all JavaScript in <script> tags before closing </body>
                     - Make sure it's a complete, standalone HTML document with Tailwind CSS
-                    - Return the HTML Code Only, nothing else
-
+                    - Return the HTML Code Only, nothing else and no extra texts at the beginning or end.
+                    - Do not include any explanations or additional text.
                     Apply the requested changes while maintaining the Tailwind CSS styling approach.`,
                 },
                 {
