@@ -87,7 +87,7 @@ const Home = () => {
                     NEW
                 </span>
                 <p className="flex items-center gap-2">
-                    <span>Try 30 days free trial option</span>
+                    <span>Get 20 Credits for Free Now</span>
                     <svg
                         className="mt-px"
                         width="6"

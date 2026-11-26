@@ -2,9 +2,11 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import {
     ArrowBigDownDashIcon,
+    CopyIcon,
     EyeIcon,
     EyeOffIcon,
     FullscreenIcon,
+    GlobeIcon,
     LaptopIcon,
     Loader2Icon,
     MessageSquareIcon,
@@ -108,6 +110,17 @@ const Projects = () => {
                     error.message ||
                     "Something went wrong"
             );
+            console.error(error);
+        }
+    };
+
+    const copyLiveLink = async (id: string) => {
+        const liveLink = `${window.location.origin}/view/${id}`;
+        try {
+            await navigator.clipboard.writeText(liveLink);
+            toast.success("Live link copied");
+        } catch (error: any) {
+            toast.error(error.message || "Unable to copy live link");
             console.error(error);
         }
     };
@@ -238,6 +251,15 @@ const Projects = () => {
                         )}
                         {project.isPublished ? "Unpublish" : "Publish"}
                     </button>
+                    {project.isPublished && (
+                            <button
+                                onClick={() => void copyLiveLink(project.id)}
+                                className="bg-linear-to-br from-emerald-900 to-emerald-600 hover:from-emerald-600 hover:to-emerald-500 text-white px-3.5 py-1 flex items-center gap-2 rounded sm:rounded-sm transition-colors"
+                            >
+                                <CopyIcon size={16} />
+                                Copy link
+                            </button>
+                    )}
                 </div>
             </div>
 
