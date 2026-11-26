@@ -7,6 +7,7 @@ import {
     getProjectPreview,
     getPublishedProjects,
     makeRevision,
+    renameProject,
     rollbackToVersion,
     saveProjectCode,
 } from "../controller/projectController.js";
@@ -21,6 +22,7 @@ projectRouter.get(
     rollbackToVersion
 );
 projectRouter.delete("/delete/:projectId", protect, deleteProject);
+projectRouter.put("/rename/:projectId", protect, renameProject);
 projectRouter.get("/preview/:projectId", protect, getProjectPreview);
 projectRouter.get("/published", getPublishedProjects);
 projectRouter.get("/published/:projectId", getProjectById);

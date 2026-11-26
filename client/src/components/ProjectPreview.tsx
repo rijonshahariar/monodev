@@ -75,7 +75,10 @@ const ProjectPreview = forwardRef<ProjectPreviewRef, ProjectPreviewProps>(
 
                 // 3. Serialize clean HTML
                 const html = doc.documentElement.outerHTML;
-                return html;
+                const doctype = doc.doctype
+                    ? new XMLSerializer().serializeToString(doc.doctype)
+                    : "<!DOCTYPE html>";
+                return `${doctype}\n${html}`;
             },
         }));
 

@@ -1,12 +1,34 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { Loader2Icon } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
+import { toast } from "sonner";
 
 import type { Project } from "../types";
-import { dummyProjects } from "../assets/assets";
+import api from "@/config/axios";
 
 const Community = () => {
-    const [projects] = useState<Project[]>(dummyProjects);
+    const [loading, setLoading] = useState(true);
+    const [projects, setProjects] = useState<Project[]>([]);
     const navigate = useNavigate();
+
+    const fetchProjects = async () => {
+        try {
+            const { data } = await api.get(`/api/project/published`);
+            setProjects(data.projects);
+            setLoading(false);
+        } catch (error: any) {
+            toast.error(
+                error?.response?.data?.message ||
+                    error.message ||
+                    "Something went wrong"
+            );
+            console.error(error);
+            setLoading(false);
+        }
+    };
+    useEffect(() => {
+        fetchProjects();
+    }, []);
 
     const formatDaysAgo = (dateString: string) => {
         const created = new Date(dateString).getTime();
@@ -20,7 +42,11 @@ const Community = () => {
     return (
         <>
             <div className="px-4 md:px-16 lg:px-24 xl:px-32">
-                {projects.length > 0 ? (
+                {loading ? (
+                    <div className="flex items-center justify-center h-[80vh]">
+                        <Loader2Icon className="size-7 animate-spin text-emerald-700" />
+                    </div>
+                ) : projects.length > 0 ? (
                     <div className="py-10 min-h-[80vh]">
                         <div className="flex items-center justify-between mb-12">
                             <h1 className="text-[40px] leading-[48px] md:text-6xl md:leading-[70px] mt-4 font-semibold max-w-3xl">

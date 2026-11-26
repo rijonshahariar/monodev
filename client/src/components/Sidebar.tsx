@@ -82,7 +82,7 @@ const Sidebar = ({
                                         }`}
                                     >
                                         {!isUser && (
-                                            <div className="w-8 h-8 rounded-full bg-linear-to-br from-indigo-600 to-indigo-700 flex items-center justify-center">
+                                            <div className="w-8 h-8 rounded-full bg-linear-to-br from-emerald-600 to-emerald-700 flex items-center justify-center">
                                                 <BotIcon className="size-5 text-white" />
                                             </div>
                                         )}
@@ -90,7 +90,7 @@ const Sidebar = ({
                                         <div
                                             className={`max-w-[80%] p-2 px-4 rounded-2xl shadow-sm text-sm mt-5 leading-relaxed ${
                                                 isUser
-                                                    ? "bg-linear-to-r from-indigo-500 to-indigo-600 text-white rounded-tr-none"
+                                                    ? "bg-linear-to-r from-emerald-900 to-emerald-600 text-white rounded-tr-none"
                                                     : "rounded-tl-none bg-gray-800 text-gray-100"
                                             }`}
                                         >
@@ -131,7 +131,7 @@ const Sidebar = ({
                                                     onClick={() =>
                                                         handleRollback(ver.id)
                                                     }
-                                                    className="px-3 py-1 rounded-md text-xs bg-indigo-500 hover:bg-indigo-600 text-white"
+                                                    className="px-3 py-1 rounded-md text-xs bg-emerald-500 hover:bg-emerald-600 text-white"
                                                 >
                                                     Rollback to this version
                                                 </button>
@@ -150,7 +150,7 @@ const Sidebar = ({
 
                     {isGenerating && (
                         <div className="flex items-start gap-3 justify-start">
-                            <div className="w-8 h-8 rounded-full bg-linear-to-br from-indigo-600 to-indigo-700 flex items-center justify-center">
+                            <div className="w-8 h-8 rounded-full bg-linear-to-br from-emerald-600 to-emerald-700 flex items-center justify-center">
                                 <BotIcon className="size-5 text-white" />
                             </div>
                             <div className="flex gap-1.5 h-full items-end">
@@ -179,12 +179,12 @@ const Sidebar = ({
                             value={input}
                             rows={4}
                             placeholder="Describe your website or request changes..."
-                            className="flex-1 p-3 rounded-xl resize-none text-sm outline-none ring ring-gray-700 focus:ring-indigo-500 bg-gray-800 text-gray-100 placeholder-gray-400 transition-all"
+                            className="flex-1 p-3 rounded-xl resize-none text-sm outline-none ring ring-gray-700 focus:ring-emerald-500 bg-gray-800 text-gray-100 placeholder-gray-400 transition-all"
                             disabled={isGenerating}
                         />
                         <button
                             disabled={isGenerating || !input.trim()}
-                            className="absolute bottom-2.5 right-2.5 rounded-full p-1 bg-linear-to-r from-indigo-500 to-indigo-600 hover:from-indigo-600 hover:to-indigo-700 text-white transition-colors disabled:opacity-60"
+                            className="absolute bottom-2.5 right-2.5 rounded-full p-1 bg-linear-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white transition-colors disabled:opacity-60"
                         >
                             {isGenerating ? (
                                 <Loader2Icon className="size-7 p-1.5 animate-spin text-white" />

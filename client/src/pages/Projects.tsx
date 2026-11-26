@@ -131,7 +131,7 @@ const Projects = () => {
     if (loading) {
         return (
             <div className="flex items-center justify-center h-screen">
-                <Loader2Icon className="size-7 animate-spin text-violet-700" />
+                <Loader2Icon className="size-7 animate-spin text-emerald-700" />
             </div>
         );
     }
@@ -142,7 +142,7 @@ const Projects = () => {
                 <h1 className="text-2xl font-semibold">Project not found</h1>
                 <button
                     onClick={() => navigate("/projects")}
-                    className="mt-4 px-4 py-2 rounded-md bg-indigo-600 hover:bg-indigo-500 transition-colors"
+                    className="mt-4 px-4 py-2 rounded-md bg-emerald-600 hover:bg-emerald-500 transition-colors"
                 >
                     Back to My Projects
                 </button>
@@ -165,7 +165,7 @@ const Projects = () => {
                             {project.name}
                         </p>
                         <p className="text-xs text-gray-400 -mt-0.5">
-                            Local demo preview
+                            Previewing latest saved version
                         </p>
                     </div>
                     <div className="sm:hidden flex flex-1 justify-end">
@@ -223,13 +223,13 @@ const Projects = () => {
                     </Link>
                     <button
                         onClick={downloadCode}
-                        className="bg-linear-to-br from-blue-700 to-blue-600 hover:from-blue-600 hover:to-blue-500 text-white px-3.5 py-1 flex items-center gap-2 rounded sm:rounded-sm transition-colors"
+                        className="bg-linear-to-br from-emerald-900 to-emerald-600 hover:from-emerald-600 hover:to-emerald-500 text-white px-3.5 py-1 flex items-center gap-2 rounded sm:rounded-sm transition-colors"
                     >
                         <ArrowBigDownDashIcon size={16} /> Download
                     </button>
                     <button
                         onClick={togglePublish}
-                        className="bg-linear-to-br from-indigo-700 to-indigo-600 hover:from-indigo-600 hover:to-indigo-500 text-white px-3.5 py-1 flex items-center gap-2 rounded sm:rounded-sm transition-colors"
+                        className="bg-linear-to-br from-emerald-900 to-emerald-600 hover:from-emerald-600 hover:to-emerald-500 text-white px-3.5 py-1 flex items-center gap-2 rounded sm:rounded-sm transition-colors"
                     >
                         {project.isPublished ? (
                             <EyeOffIcon size={16} />

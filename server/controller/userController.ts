@@ -8,6 +8,7 @@ import {
     OPENROUTER_REASONING,
     createOpenRouterChatCompletion,
 } from "../config/openai.js";
+import { extractHtmlDocument } from "../utils/html.js";
 
 // Get the user credits
 export const getUserCredits = async (req: Request, res: Response) => {
@@ -195,12 +196,13 @@ export const createUserProject = async (req: Request, res: Response) => {
         });
 
         const code = codeGenerationResponse.choices[0].message.content || "";
+        const htmlCode = extractHtmlDocument(code);
 
-        if (!code) {
+        if (!htmlCode) {
             await prisma.conversation.create({
                 data: {
                     role: "assistant",
-                    content: "Unable to generate code, please try again..",
+                    content: "Unable to generate valid HTML, please try again.",
                     projectId: project.id,
                 },
             });
@@ -216,16 +218,15 @@ export const createUserProject = async (req: Request, res: Response) => {
                 },
             });
 
-            return;
+            return res
+                .status(502)
+                .json({ message: "Unable to generate valid HTML" });
         }
 
         // Create version for the project
         const version = await prisma.version.create({
             data: {
-                code: code
-                    .replace(/```[a-z]*\n?/gi, "")
-                    .replace(/```$/g, "")
-                    .trim(),
+                code: htmlCode,
                 description: "Initial version",
                 projectId: project.id,
             },
@@ -245,10 +246,7 @@ export const createUserProject = async (req: Request, res: Response) => {
                 id: project.id,
             },
             data: {
-                current_code: code
-                    .replace(/```[a-z]*\n?/gi, "")
-                    .replace(/```$/g, "")
-                    .trim(),
+                current_code: htmlCode,
                 current_version_index: version.id,
             },
         });
