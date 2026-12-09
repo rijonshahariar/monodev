@@ -1,5 +1,6 @@
 import prisma from "../lib/prisma.js";
 import { OPENROUTER_MODEL, OPENROUTER_REASONING, createOpenRouterChatCompletion, } from "../config/openai.js";
+import { extractHtmlDocument } from "../utils/html.js";
 // To make revisions
 export const makeRevision = async (req, res) => {
     const userId = req.userId;
@@ -111,8 +112,8 @@ export const makeRevision = async (req, res) => {
                     - Use Tailwind utility classes for all styling changes.
                     - Include all JavaScript in <script> tags before closing </body>
                     - Make sure it's a complete, standalone HTML document with Tailwind CSS
-                    - Return the HTML Code Only, nothing else
-
+                    - Return the HTML Code Only, nothing else and no extra texts at the beginning or end.
+                    - Do not include any explanations or additional text.
                     Apply the requested changes while maintaining the Tailwind CSS styling approach.`,
                 },
                 {
@@ -123,11 +124,12 @@ export const makeRevision = async (req, res) => {
             ],
         });
         const code = codeGenerationResponse.choices[0].message.content || "";
-        if (!code) {
+        const htmlCode = extractHtmlDocument(code);
+        if (!htmlCode) {
             await prisma.conversation.create({
                 data: {
                     role: "assistant",
-                    content: "Unable to generate code, please try again..",
+                    content: "Unable to generate valid HTML, please try again.",
                     projectId,
                 },
             });
@@ -141,14 +143,13 @@ export const makeRevision = async (req, res) => {
                     },
                 },
             });
-            return;
+            return res
+                .status(502)
+                .json({ message: "Unable to generate valid HTML" });
         }
         const version = await prisma.version.create({
             data: {
-                code: code
-                    .replace(/```[a-z]*\n?/gi, "")
-                    .replace(/```$/g, "")
-                    .trim(),
+                code: htmlCode,
                 description: "Changes made",
                 projectId,
             },
@@ -165,10 +166,7 @@ export const makeRevision = async (req, res) => {
                 id: projectId,
             },
             data: {
-                current_code: code
-                    .replace(/```[a-z]*\n?/gi, "")
-                    .replace(/```$/g, "")
-                    .trim(),
+                current_code: htmlCode,
                 current_version_index: version.id,
             },
         });
@@ -275,6 +273,49 @@ export const deleteProject = async (req, res) => {
         return res.status(500).json({ message: error.message || error.code });
     }
 };
+// Rename a project
+export const renameProject = async (req, res) => {
+    try {
+        const userId = req.userId;
+        if (!userId) {
+            return res.status(401).json({ message: "Unauthorized" });
+        }
+        const { projectId } = req.params;
+        if (!projectId) {
+            return res.status(400).json({ message: "Missing project ID" });
+        }
+        const { name } = req.body;
+        if (typeof name !== "string" || !name.trim()) {
+            return res.status(400).json({ message: "Project name is required" });
+        }
+        const project = await prisma.websiteProject.findUnique({
+            where: {
+                id: projectId,
+                userId,
+            },
+        });
+        if (!project) {
+            return res.status(404).json({ message: "Project not found" });
+        }
+        const updatedProject = await prisma.websiteProject.update({
+            where: {
+                id: projectId,
+                userId,
+            },
+            data: {
+                name: name.trim(),
+            },
+        });
+        return res.json({
+            message: "Project renamed successfully",
+            name: updatedProject.name,
+        });
+    }
+    catch (error) {
+        console.error("Error in renameProject controller", error.message || error.code);
+        return res.status(500).json({ message: error.message || error.code });
+    }
+};
 // Getting project code for preview
 export const getProjectPreview = async (req, res) => {
     try {
@@ -359,8 +400,17 @@ export const saveProjectCode = async (req, res) => {
             return res.status(400).json({ message: "Missing project ID" });
         }
         const { code } = req.body;
+        if (typeof code !== "string") {
+            return res.status(400).json({ message: "Code must be a string" });
+        }
         if (!code) {
             return res.status(400).json({ message: "Missing code" });
+        }
+        const htmlCode = extractHtmlDocument(code);
+        if (!htmlCode) {
+            return res
+                .status(400)
+                .json({ message: "Code must contain a complete HTML document" });
         }
         const project = await prisma.websiteProject.findUnique({
             where: {
@@ -376,7 +426,7 @@ export const saveProjectCode = async (req, res) => {
                 id: projectId,
             },
             data: {
-                current_code: code,
+                current_code: htmlCode,
                 current_version_index: "",
             },
         });

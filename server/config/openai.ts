@@ -1,4 +1,4 @@
-import OpenAI from "openai";
+import { OpenAI } from "openai";
 import "dotenv/config";
 import type { ChatCompletionCreateParamsNonStreaming } from "openai/resources/chat/completions/completions";
 

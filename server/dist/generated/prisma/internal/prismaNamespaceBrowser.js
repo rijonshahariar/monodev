@@ -46,7 +46,8 @@ export const ModelName = {
     Transaction: 'Transaction',
     Session: 'Session',
     Account: 'Account',
-    Verification: 'Verification'
+    Verification: 'Verification',
+    Jwks: 'Jwks'
 };
 /*
  * Enums
@@ -135,6 +136,15 @@ export const VerificationScalarFieldEnum = {
     expiresAt: 'expiresAt',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
+};
+export const JwksScalarFieldEnum = {
+    id: 'id',
+    publicKey: 'publicKey',
+    privateKey: 'privateKey',
+    createdAt: 'createdAt',
+    expiresAt: 'expiresAt',
+    alg: 'alg',
+    crv: 'crv'
 };
 export const SortOrder = {
     asc: 'asc',

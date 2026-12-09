@@ -2,6 +2,7 @@ import Stripe from "stripe";
 import "dotenv/config";
 import prisma from "../lib/prisma.js";
 import { OPENROUTER_MODEL, OPENROUTER_REASONING, createOpenRouterChatCompletion, } from "../config/openai.js";
+import { extractHtmlDocument } from "../utils/html.js";
 // Get the user credits
 export const getUserCredits = async (req, res) => {
     try {
@@ -155,7 +156,8 @@ export const createUserProject = async (req, res) => {
                     2. You MUST NOT place anything in "reasoning", "analysis", "reasoning_details", or any hidden fields.
                     3. You MUST NOT include internal thoughts, explanations, analysis, comments, or markdown.
                     4. Do NOT include markdown, explanations, notes, or code fences.
-
+                    5. Return the Code Only, nothing else and no extra texts at the beginning or end.
+                    6. Do not include any explanations or additional text.
                     The HTML should be complete and ready to render as-is with Tailwind CSS.`,
                 },
                 {
@@ -165,11 +167,12 @@ export const createUserProject = async (req, res) => {
             ],
         });
         const code = codeGenerationResponse.choices[0].message.content || "";
-        if (!code) {
+        const htmlCode = extractHtmlDocument(code);
+        if (!htmlCode) {
             await prisma.conversation.create({
                 data: {
                     role: "assistant",
-                    content: "Unable to generate code, please try again..",
+                    content: "Unable to generate valid HTML, please try again.",
                     projectId: project.id,
                 },
             });
@@ -183,15 +186,14 @@ export const createUserProject = async (req, res) => {
                     },
                 },
             });
-            return;
+            return res
+                .status(502)
+                .json({ message: "Unable to generate valid HTML" });
         }
         // Create version for the project
         const version = await prisma.version.create({
             data: {
-                code: code
-                    .replace(/```[a-z]*\n?/gi, "")
-                    .replace(/```$/g, "")
-                    .trim(),
+                code: htmlCode,
                 description: "Initial version",
                 projectId: project.id,
             },
@@ -208,10 +210,7 @@ export const createUserProject = async (req, res) => {
                 id: project.id,
             },
             data: {
-                current_code: code
-                    .replace(/```[a-z]*\n?/gi, "")
-                    .replace(/```$/g, "")
-                    .trim(),
+                current_code: htmlCode,
                 current_version_index: version.id,
             },
         });

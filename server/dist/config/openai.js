@@ -1,4 +1,4 @@
-import OpenAI from "openai";
+import { OpenAI } from "openai";
 import "dotenv/config";
 if (!process.env.OPENROUTER_API_KEY) {
     throw new Error("OPENROUTER_API_KEY environment variable is required");
@@ -13,7 +13,7 @@ const openai = new OpenAI({
         "X-Title": process.env.OPENROUTER_APP_NAME || "MonoDev",
     },
 });
-export const OPENROUTER_MODEL = "google/gemma-4-26b-a4b-it:free";
+export const OPENROUTER_MODEL = "particle-ai/particle-1:free";
 export const OPENROUTER_REASONING = {
     enabled: true,
 };
