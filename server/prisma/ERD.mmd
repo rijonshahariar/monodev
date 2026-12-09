@@ -1,0 +1,108 @@
+%% Physical PostgreSQL schema from the Prisma migrations.
+%% Role is a PostgreSQL enum, not a table: user | assistant.
+erDiagram
+    user ||--o{ WebsiteProject : "userId (delete RESTRICT, update CASCADE)"
+    user ||--o{ Transaction : "userId (delete CASCADE, update CASCADE)"
+    user ||--o{ session : "userId (delete CASCADE, update CASCADE)"
+    user ||--o{ account : "userId (delete CASCADE, update CASCADE)"
+    WebsiteProject ||--o{ Conversation : "projectId (delete CASCADE, update CASCADE)"
+    WebsiteProject ||--o{ Version : "projectId (delete CASCADE, update CASCADE)"
+
+    user {
+        String id PK
+        String email
+        String name
+        String image "nullable"
+        Int totalCreation "default 0"
+        Int credits "default 20"
+        DateTime createdAt "default current timestamp"
+        DateTime updatedAt
+        Boolean emailVerified "default false"
+    }
+
+    WebsiteProject {
+        String id PK
+        String name
+        String initial_prompt
+        String current_code "nullable"
+        String current_version_index "default empty; no FK"
+        String userId FK
+        Boolean isPublished "default false"
+        DateTime createdAt "default current timestamp"
+        DateTime updatedAt
+    }
+
+    Conversation {
+        String id PK
+        Role role
+        String content
+        DateTime timestamp "default current timestamp"
+        String projectId FK
+    }
+
+    Version {
+        String id PK
+        String code
+        String description "nullable"
+        DateTime timestamp "default current timestamp"
+        String projectId FK
+    }
+
+    Transaction {
+        String id PK
+        Boolean isPaid "default false"
+        String planId
+        Float amount
+        Int credits
+        String userId FK
+        DateTime createdAt "default current timestamp"
+        DateTime updatedAt
+    }
+
+    session {
+        String id PK
+        DateTime expiresAt
+        String token UK
+        DateTime createdAt "default current timestamp"
+        DateTime updatedAt
+        String ipAddress "nullable"
+        String userAgent "nullable"
+        String userId FK
+    }
+
+    account {
+        String id PK
+        String accountId
+        String providerId
+        String userId FK
+        String accessToken "nullable"
+        String refreshToken "nullable"
+        String idToken "nullable"
+        DateTime accessTokenExpiresAt "nullable"
+        DateTime refreshTokenExpiresAt "nullable"
+        String scope "nullable"
+        String password "nullable"
+        DateTime createdAt "default current timestamp"
+        DateTime updatedAt
+    }
+
+    verification {
+        String id PK
+        String identifier
+        String value
+        DateTime expiresAt
+        DateTime createdAt "default current timestamp"
+        DateTime updatedAt
+    }
+
+    jwks {
+        String id PK
+        String publicKey
+        String privateKey
+        DateTime createdAt "default current timestamp"
+        DateTime expiresAt "nullable"
+        String alg "nullable"
+        String crv "nullable"
+    }
+
+%% Additional indexes: session(userId), account(userId), verification(identifier).

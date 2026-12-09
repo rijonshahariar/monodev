@@ -1,6 +1,9 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { appPlans } from "../assets/assets";
+import { toast } from "sonner";
+import { authClient } from "@/lib/auth-client";
+import api from "@/config/axios";
 
 interface Plan {
     id: string;
@@ -12,14 +15,36 @@ interface Plan {
 }
 
 const Pricing = () => {
+    const { data: session } = authClient.useSession();
     const [plans] = useState<Plan[]>(appPlans);
+
+    const handlePurchase = async (planId: string) => {
+        try {
+            if (!session?.user)
+                return toast.info("Please sign in to purchase a plan");
+            const { data } = await api.post("/api/user/purchase-credits", {
+                planId,
+            });
+            if (!data?.payment_link) {
+                throw new Error("Invalid payment link received");
+            }
+            window.location.href = data.payment_link;
+        } catch (error: any) {
+            toast.error(
+                error?.response?.data?.message ||
+                error.message ||
+                "Something went wrong"
+            );
+            console.error(error);
+        }
+    };
 
     return (
         <>
             <div className="w-full max-w-5xl mx-auto z-20 max-md:px-4 min-h-[80vh]">
                 <div className="text-center mt-16">
                     <h1 className="text-[40px] leading-[48px] md:text-6xl md:leading-[70px] font-semibold">
-                                Choose Your Plan                            </h1>
+                        Choose Your Plan                            </h1>
                     <p className="text-gray-400 text-lg max-w-md mx-auto mt-2">
                         Start for free and scale up as you grow. Find the
                         perfect plan for your content creation needs.
@@ -77,6 +102,7 @@ const Pricing = () => {
                                     ))}
                                 </ul>
                                 <button
+                                    onClick={() => handlePurchase(plan.id)}
                                     className="w-full py-2 px-4 bg-emerald-500 hover:bg-emerald-600 active:scale-95 text-sm rounded-md transition-all"
                                 >
                                     Choose Plan
