@@ -139,3 +139,15 @@ model Verification {
   @@index([identifier])
   @@map("verification")
 }
+
+model Jwks {
+  id         String    @id
+  publicKey  String
+  privateKey String
+  createdAt  DateTime  @default(now())
+  expiresAt  DateTime?
+  alg        String?
+  crv        String?
+
+  @@map("jwks")
+}
