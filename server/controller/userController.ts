@@ -41,6 +41,8 @@ export const getUserCredits = async (req: Request, res: Response) => {
 // Create a new project
 export const createUserProject = async (req: Request, res: Response) => {
     const userId = req.userId;
+    let creditsDeducted = false;
+
     try {
         if (!userId) {
             return res.status(401).json({ message: "Unauthorized" });
@@ -106,8 +108,7 @@ export const createUserProject = async (req: Request, res: Response) => {
                 },
             },
         });
-
-        res.json({ projectId: project.id });
+        creditsDeducted = true;
 
         // Enhance user prompt
         const promptEnhanceResponse = await createOpenRouterChatCompletion({
@@ -217,6 +218,7 @@ export const createUserProject = async (req: Request, res: Response) => {
                     },
                 },
             });
+                creditsDeducted = false;
 
             return res
                 .status(502)
@@ -250,17 +252,21 @@ export const createUserProject = async (req: Request, res: Response) => {
                 current_version_index: version.id,
             },
         });
+
+        return res.json({ projectId: project.id });
     } catch (error: any) {
-        await prisma.user.update({
-            where: {
-                id: userId,
-            },
-            data: {
-                credits: {
-                    increment: 5,
+        if (creditsDeducted && userId) {
+            await prisma.user.update({
+                where: {
+                    id: userId,
                 },
-            },
-        });
+                data: {
+                    credits: {
+                        increment: 5,
+                    },
+                },
+            });
+        }
 
         console.error(
             "Error in createUserProject controller",
