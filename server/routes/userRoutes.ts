@@ -6,6 +6,7 @@ import {
     getUserCredits,
     getUserProject,
     getUserProjects,
+    getUserTransactions,
     purchaseCredits,
     togglePublish,
 } from "../controller/userController.js";
@@ -13,6 +14,7 @@ import {
 const userRouter = express.Router();
 
 userRouter.get("/credits", protect, getUserCredits);
+userRouter.get("/transactions", protect, getUserTransactions);
 userRouter.post("/project", protect, createUserProject);
 userRouter.get("/project/:projectId", protect, getUserProject);
 userRouter.get("/projects", protect, getUserProjects);

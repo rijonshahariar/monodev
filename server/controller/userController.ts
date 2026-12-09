@@ -38,6 +38,40 @@ export const getUserCredits = async (req: Request, res: Response) => {
     }
 };
 
+export const getUserTransactions = async (req: Request, res: Response) => {
+    try {
+        const userId = req.userId;
+        if (!userId) {
+            return res.status(401).json({ message: "Unauthorized" });
+        }
+
+        const transactions = await prisma.transaction.findMany({
+            where: {
+                userId,
+                isPaid: true,
+            },
+            orderBy: {
+                createdAt: "desc",
+            },
+            select: {
+                id: true,
+                planId: true,
+                amount: true,
+                credits: true,
+                createdAt: true,
+            },
+        });
+
+        return res.json({ transactions });
+    } catch (error: any) {
+        console.error(
+            "Error in getUserTransactions controller",
+            error.message || error.code
+        );
+        return res.status(500).json({ message: error.message || error.code });
+    }
+};
+
 // Create a new project
 export const createUserProject = async (req: Request, res: Response) => {
     const userId = req.userId;
