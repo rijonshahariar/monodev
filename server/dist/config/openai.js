@@ -13,7 +13,7 @@ const openai = new OpenAI({
         "X-Title": process.env.OPENROUTER_APP_NAME || "MonoDev",
     },
 });
-export const OPENROUTER_MODEL = "particle-ai/particle-1:free";
+export const OPENROUTER_MODEL = "meta/muse-ember-1.1:free";
 export const OPENROUTER_REASONING = {
     enabled: true,
 };

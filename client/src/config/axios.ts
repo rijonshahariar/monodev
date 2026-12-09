@@ -2,7 +2,7 @@ import axios from "axios";
 import { getJwtToken } from "@/lib/auth-client";
 
 const api = axios.create({
-    baseURL: import.meta.env.VITE_BASE_URL || "http://localhost:3000",
+    baseURL: import.meta.env.VITE_BASE_URL,
     withCredentials: true,
 });
 
@@ -12,7 +12,7 @@ const protectedProjectRoutes =
 api.interceptors.request.use(async (config) => {
     const url = new URL(
         config.url ?? "",
-        config.baseURL ?? "http://localhost:3000"
+        config.baseURL
     );
     const path = url.pathname;
     const requiresJwt =

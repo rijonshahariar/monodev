@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { appPlans } from "../assets/assets";
 
 interface Plan {
@@ -78,10 +79,56 @@ const Pricing = () => {
                                 <button
                                     className="w-full py-2 px-4 bg-emerald-500 hover:bg-emerald-600 active:scale-95 text-sm rounded-md transition-all"
                                 >
-                                    Buy Now
+                                    Choose Plan
                                 </button>
                             </div>
                         ))}
+                    </div>
+                    <div className="mt-4 w-full rounded-lg bg-black/20 p-6 text-white ring ring-emerald-950 shadow-lg transition-all duration-400 hover:ring-emerald-500">
+                        <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+                            <div className="min-w-0">
+                                <h3 className="text-xl font-bold">Free</h3>
+                                <div className="my-2">
+                                    <span className="text-4xl font-bold">
+                                        $0
+                                    </span>
+                                    <span className="text-gray-300">
+                                        {" "}
+                                        / 20 credits
+                                    </span>
+                                </div>
+                                {/* <p className="text-gray-300">
+                                    Get started with 20 free credits.
+                                </p> */}
+                                <ul className="mt-4 space-y-1.5 text-md">
+                                    <li className="flex items-center">
+                                        <svg
+                                            className="mr-2 h-5 w-5 text-emerald-300"
+                                            xmlns="http://www.w3.org/2000/svg"
+                                            fill="none"
+                                            viewBox="0 0 24 24"
+                                            stroke="currentColor"
+                                        >
+                                            <path
+                                                strokeLinecap="round"
+                                                strokeLinejoin="round"
+                                                strokeWidth="2"
+                                                d="M5 13l4 4L19 7"
+                                            />
+                                        </svg>
+                                        <span className="text-gray-400">
+                                            20 credits included
+                                        </span>
+                                    </li>
+                                </ul>
+                            </div>
+                            <Link
+                                to="/"
+                                className="w-full shrink-0 rounded-md bg-emerald-500 px-4 py-2 text-center text-sm transition-all hover:bg-emerald-600 active:scale-95 sm:w-auto sm:min-w-40"
+                            >
+                                Choose Plan
+                            </Link>
+                        </div>
                     </div>
                 </div>
 

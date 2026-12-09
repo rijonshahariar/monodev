@@ -49,12 +49,14 @@ const Navbar = () => {
                     <Link to="/" className="hover:text-slate-300 transition">
                         Home
                     </Link>
-                    <Link
-                        to="/projects"
-                        className="hover:text-slate-300 transition"
-                    >
-                        My Projects
-                    </Link>
+                    {session?.user && (
+                        <Link
+                            to="/projects"
+                            className="hover:text-slate-300 transition"
+                        >
+                            My Projects
+                        </Link>
+                    )}
                     <Link
                         to="/community"
                         className="hover:text-slate-300 transition"
