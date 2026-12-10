@@ -49,6 +49,8 @@ model WebsiteProject {
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  @@index([userId, updatedAt(sort: Desc), id(sort: Desc)], map: "WebsiteProject_userId_updatedAt_idx")
 }
 
 enum Role {

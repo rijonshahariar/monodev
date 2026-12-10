@@ -47,14 +47,19 @@ const formatRelativeDate = (dateValue: string) => {
 const MyProjects = () => {
     const [loading, setLoading] = useState(true);
     const [projects, setProjects] = useState<Project[]>([]);
+    const [page, setPage] = useState(1);
+    const [totalPages, setTotalPages] = useState(0);
     const [openMenuId, setOpenMenuId] = useState<string | null>(null);
     const navigate = useNavigate();
     const { data: session, isPending } = authClient.useSession();
 
     const fetchProjects = useCallback(async () => {
         try {
-            const { data } = await api.get("/api/user/projects");
+            const { data } = await api.get("/api/user/projects", {
+                params: { page },
+            });
             setProjects(data.projects);
+            setTotalPages(data.pagination.totalPages);
             setLoading(false);
         } catch (error: any) {
             toast.error(
@@ -65,7 +70,7 @@ const MyProjects = () => {
             console.error(error);
             setLoading(false);
         }
-    }, []);
+    }, [page]);
 
     const deleteProject = async (projectId: string) => {
         const confirmed = window.confirm(
@@ -79,9 +84,13 @@ const MyProjects = () => {
             );
 
             toast.success(data.message);
-            setProjects((currentProjects) =>
-                currentProjects.filter((project) => project.id !== projectId)
-            );
+            if (projects.length === 1 && page > 1) {
+                setLoading(true);
+                setPage((current) => current - 1);
+            } else {
+                setLoading(true);
+                await fetchProjects();
+            }
         } catch (error: any) {
             toast.error(
                 error?.response?.data?.message ||
@@ -362,6 +371,38 @@ const MyProjects = () => {
                         </article>
                     ))}
                 </div>
+                {totalPages > 1 && (
+                    <nav
+                        aria-label="Project pages"
+                        className="mt-8 flex items-center justify-center gap-4"
+                    >
+                        <button
+                            type="button"
+                            onClick={() => {
+                                setLoading(true);
+                                setPage((current) => current - 1);
+                            }}
+                            disabled={page <= 1}
+                            className="rounded border border-white/15 px-4 py-2 disabled:cursor-not-allowed disabled:opacity-40"
+                        >
+                            Previous
+                        </button>
+                        <span aria-live="polite">
+                            Page {page} of {totalPages}
+                        </span>
+                        <button
+                            type="button"
+                            onClick={() => {
+                                setLoading(true);
+                                setPage((current) => current + 1);
+                            }}
+                            disabled={page >= totalPages}
+                            className="rounded border border-white/15 px-4 py-2 disabled:cursor-not-allowed disabled:opacity-40"
+                        >
+                            Next
+                        </button>
+                    </nav>
+                )}
                 </>
             ) : (
                 <div className="flex min-h-[60vh] flex-col items-center justify-center">

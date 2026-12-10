@@ -365,16 +365,41 @@ export const getUserProjects = async (req: Request, res: Response) => {
             return res.status(401).json({ message: "Unauthorized" });
         }
 
+        const rawPage = req.query.page;
+        if (typeof rawPage !== "undefined" && typeof rawPage !== "string") {
+            return res.status(400).json({ message: "Invalid page number" });
+        }
+
+        const requestedPage = rawPage === undefined ? 1 : Number(rawPage);
+        if (!Number.isSafeInteger(requestedPage) || requestedPage < 1) {
+            return res.status(400).json({ message: "Invalid page number" });
+        }
+
+        const pageSize = 6;
+        const totalProjects = await prisma.websiteProject.count({
+            where: { userId },
+        });
+        const totalPages = Math.ceil(totalProjects / pageSize);
+        const page = Math.min(requestedPage, Math.max(totalPages, 1));
         const projects = await prisma.websiteProject.findMany({
             where: {
                 userId,
             },
-            orderBy: {
-                updatedAt: "desc",
+            select: {
+                id: true,
+                name: true,
+                current_code: true,
+                createdAt: true,
             },
+            orderBy: [{ updatedAt: "desc" }, { id: "desc" }],
+            skip: (page - 1) * pageSize,
+            take: pageSize,
         });
 
-        res.json({ projects });
+        res.json({
+            projects,
+            pagination: { page, pageSize, totalProjects, totalPages },
+        });
     } catch (error: any) {
         console.error("Error in getUserProjects controller", error);
         return res.status(500).json({ message: error.message || error.code });
