@@ -1,3 +1,6 @@
+# ![Project Image](https://github.com/user-attachments/assets/876c5722-7b9e-46f5-9a51-fac0dfd9ef8f)
+
+
 # MonoDev
 
 MonoDev is an AI-assisted website builder. Describe a website in natural language, generate a standalone HTML page, then preview and edit it, ask for AI revisions, manage versions, and publish projects for others to view.
