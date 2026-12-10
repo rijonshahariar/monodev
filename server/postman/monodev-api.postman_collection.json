@@ -223,7 +223,7 @@
             "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
             "method": "GET",
             "header": [],
-            "url": "{{baseUrl}}/api/user/projects",
+            "url": "{{baseUrl}}/api/user/projects?page=1",
             "description": "Lists projects owned by the authenticated user."
           },
           "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('HTTP 200', function () { pm.response.to.have.status(200); });", "pm.test('Projects returned', function () { pm.expect(pm.response.json().projects).to.be.an('array'); });"] } }]
