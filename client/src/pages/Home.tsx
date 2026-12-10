@@ -11,7 +11,7 @@ import { toast } from "sonner";
 const Home = () => {
     const [input, setInput] = useState("");
     const [loading, setLoading] = useState(false);
-    const { data: session, isPending: sessionPending } = authClient.useSession();
+    const { data: session } = authClient.useSession();
     const navigate = useNavigate();
 
     const placeholders = [

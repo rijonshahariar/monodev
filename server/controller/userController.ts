@@ -144,6 +144,8 @@ export const createUserProject = async (req: Request, res: Response) => {
         });
         creditsDeducted = true;
 
+        res.json({ projectId: project.id });
+
         // Enhance user prompt
         const promptEnhanceResponse = await createOpenRouterChatCompletion({
             model: OPENROUTER_MODEL,
