@@ -1,0 +1,402 @@
+{
+  "info": {
+    "_postman_id": "66c9ca10-9687-4e8a-aac1-390e06506a82",
+    "name": "MonoDev API",
+    "description": "Postman requests for the MonoDev Express API and the configured Better Auth flows. Set baseUrl to the server origin, authenticate to obtain a JWT, and run requests in the documented order where IDs are required.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "https://server-monodev.vercel.app" },
+    { "key": "email", "value": "postman@example.com" },
+    { "key": "password", "value": "ChangeMe123!" },
+    { "key": "name", "value": "Postman User" },
+    { "key": "token", "value": "" },
+    { "key": "projectId", "value": "" },
+    { "key": "versionId", "value": "" },
+    { "key": "initialPrompt", "value": "A simple responsive coffee shop landing page" },
+    { "key": "revisionPrompt", "value": "Make the hero section use a warm brown color palette" },
+    { "key": "htmlCode", "value": "<!DOCTYPE html><html><head><title>MonoDev API test</title></head><body><main><h1>Saved from Postman</h1></main></body></html>" },
+    { "key": "planId", "value": "basic" },
+    { "key": "stripeWebhookSecret", "value": "" },
+    { "key": "stripeSignature", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Server",
+      "item": [
+        {
+          "name": "Health check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/",
+            "description": "Public health-style route. Returns the plain text Server is Live!"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Server is live', function () { pm.expect(pm.response.text()).to.eql('Server is Live!'); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Authentication (Better Auth)",
+      "description": "Auth requests run on the server's /api/auth/* handler. Sign up or sign in first; Postman retains the auth_session cookie, then Get JWT stores its token for protected requests.",
+      "item": [
+        {
+          "name": "Sign up with email and password",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{name}}\",\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/auth/sign-up/email",
+            "description": "Creates a Better Auth email/password account. Use a unique email address. Better Auth may also set the auth_session cookie."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Account created', function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Sign in with email and password",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/auth/sign-in/email",
+            "description": "Signs in an existing account. Postman should retain the auth_session cookie for the JWT request."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Signed in', function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get current session",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/auth/get-session",
+            "description": "Returns the current Better Auth session when signed in. Send after sign-up or sign-in."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Session request succeeded', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get JWT for protected APIs",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/auth/token",
+            "description": "Uses the auth_session cookie to retrieve the JWT required by protected application routes. Saves response.token into the collection variable token."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('JWT returned', function () { pm.response.to.have.status(200); });",
+                  "const json = pm.response.json();",
+                  "const token = json && (json.token || (json.data && json.data.token));",
+                  "pm.test('Response contains a JWT', function () { pm.expect(token).to.be.a('string').and.not.empty; });",
+                  "if (token) { pm.collectionVariables.set('token', token); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Sign out",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/auth/sign-out",
+            "description": "Ends the Better Auth session and clears its cookie. Use after protected API checks; obtain a new session and JWT to continue."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Signed out', function () { pm.response.to.have.status(200); });",
+                  "pm.collectionVariables.unset('token');"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "User API",
+      "description": "All requests in this folder require Authorization: Bearer {{token}}.",
+      "item": [
+        {
+          "name": "Get credits",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/user/credits",
+            "description": "Returns the authenticated user's current credit balance."
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('HTTP 200', function () { pm.response.to.have.status(200); });", "pm.test('Credits returned', function () { pm.expect(pm.response.json().credits).to.be.a('number'); });"] } }]
+        },
+        {
+          "name": "Get paid transactions",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/user/transactions",
+            "description": "Lists paid credit-purchase transactions for the authenticated user."
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('HTTP 200', function () { pm.response.to.have.status(200); });", "pm.test('Transactions returned', function () { pm.expect(pm.response.json().transactions).to.be.an('array'); });"] } }]
+        },
+        {
+          "name": "Create project (AI generation)",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"initial_prompt\": \"{{initialPrompt}}\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/api/user/project",
+            "description": "Generates a new project with AI and deducts 5 credits. Requires configured database/OpenRouter access and at least 5 credits. Saves projectId for subsequent requests."
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Project created', function () { pm.response.to.have.status(200); });", "const json = pm.response.json();", "pm.test('projectId returned', function () { pm.expect(json.projectId).to.be.a('string').and.not.empty; });", "if (json.projectId) { pm.collectionVariables.set('projectId', json.projectId); }"] } }]
+        },
+        {
+          "name": "Get owned project",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/user/project/{{projectId}}",
+            "description": "Returns the user's project, conversation, and version history. Saves the first returned versionId for rollback."
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('HTTP 200', function () { pm.response.to.have.status(200); });", "const project = pm.response.json().project;", "pm.test('Project returned', function () { pm.expect(project).to.be.an('object'); });", "if (project && Array.isArray(project.versions) && project.versions.length) { pm.collectionVariables.set('versionId', project.versions[0].id); }"] } }]
+        },
+        {
+          "name": "List owned projects",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/user/projects",
+            "description": "Lists projects owned by the authenticated user."
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('HTTP 200', function () { pm.response.to.have.status(200); });", "pm.test('Projects returned', function () { pm.expect(pm.response.json().projects).to.be.an('array'); });"] } }]
+        },
+        {
+          "name": "Toggle project publication",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/user/publish-toggle/{{projectId}}",
+            "description": "Toggles publication for the owned project. This GET changes state; run it once to publish and again to unpublish."
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('HTTP 200', function () { pm.response.to.have.status(200); });", "pm.test('Toggle result returned', function () { pm.expect(pm.response.json().message).to.be.a('string'); });"] } }]
+        },
+        {
+          "name": "Create Stripe Checkout link",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Origin", "value": "{{baseUrl}}" }],
+            "body": { "mode": "raw", "raw": "{\n  \"planId\": \"{{planId}}\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/api/user/purchase-credits",
+            "description": "Creates a pending transaction and Stripe Checkout session. planId must be basic, pro, or enterprise. Requires STRIPE_SECRET_KEY; Origin determines the checkout success/cancel URLs."
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Checkout session created', function () { pm.response.to.have.status(200); });", "pm.test('Payment link returned', function () { pm.expect(pm.response.json().payment_link).to.match(/^https:\\/\\//); });"] } }]
+        }
+      ]
+    },
+    {
+      "name": "Project API",
+      "description": "Requests marked protected require Authorization: Bearer {{token}}. Public requests do not require authentication.",
+      "item": [
+        {
+          "name": "Create AI revision",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"message\": \"{{revisionPrompt}}\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/api/project/revision/{{projectId}}",
+            "description": "Generates a project revision and deducts 5 credits. Requires at least 5 credits and configured OpenRouter access."
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Revision created', function () { pm.response.to.have.status(200); });", "pm.test('Success message returned', function () { pm.expect(pm.response.json().message).to.eql('Changes made successfully'); });"] } }]
+        },
+        {
+          "name": "Save project HTML",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"code\": \"{{htmlCode}}\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/api/project/save/{{projectId}}",
+            "description": "Saves complete HTML as the current project code. The request HTML must be a complete document containing <!DOCTYPE html> and </html>."
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Code saved', function () { pm.response.to.have.status(200); });", "pm.test('Success message returned', function () { pm.expect(pm.response.json().message).to.eql('Code saved successfully'); });"] } }]
+        },
+        {
+          "name": "Rollback to version",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/project/rollback/{{projectId}}/{{versionId}}",
+            "description": "Sets the current project code to the specified version. versionId is populated by Get owned project."
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Rollback succeeded', function () { pm.response.to.have.status(200); });", "pm.test('Success message returned', function () { pm.expect(pm.response.json().message).to.eql('Version rolled back successfully'); });"] } }]
+        },
+        {
+          "name": "Delete project",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/project/delete/{{projectId}}",
+            "description": "Permanently deletes the owned project and cascaded conversation/version records. Run last; deleting is irreversible."
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Project deleted', function () { pm.response.to.have.status(200); });", "pm.test('Success message returned', function () { pm.expect(pm.response.json().message).to.eql('Project deleted successfully'); });"] } }]
+        },
+        {
+          "name": "Rename project",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Postman API project\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/api/project/rename/{{projectId}}",
+            "description": "Renames the owned project. name must be a non-empty string."
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Project renamed', function () { pm.response.to.have.status(200); });", "pm.test('New name returned', function () { pm.expect(pm.response.json().name).to.eql('Postman API project'); });"] } }]
+        },
+        {
+          "name": "Get project preview data",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/project/preview/{{projectId}}",
+            "description": "Returns the owned project including its versions."
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('HTTP 200', function () { pm.response.to.have.status(200); });", "pm.test('Project returned', function () { pm.expect(pm.response.json().project).to.be.an('object'); });"] } }]
+        },
+        {
+          "name": "List published projects",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/project/published",
+            "description": "Public endpoint listing published projects. Toggle publication on for a project before requesting its public code."
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('HTTP 200', function () { pm.response.to.have.status(200); });", "pm.test('Projects returned', function () { pm.expect(pm.response.json().projects).to.be.an('array'); });"] } }]
+        },
+        {
+          "name": "Get published project code",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/project/published/{{projectId}}",
+            "description": "Public endpoint returning { code } for a published project with saved current code. Requires a published project."
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('HTTP 200', function () { pm.response.to.have.status(200); });", "pm.test('Project HTML returned', function () { pm.expect(pm.response.json().code).to.be.a('string').and.not.empty; });"] } }]
+        }
+      ]
+    },
+    {
+      "name": "Stripe Webhook",
+      "description": "For a signature-verified request, set stripeWebhookSecret to the configured endpoint signing secret and replace the sample PaymentIntent ID in the body with one linked to a completed MonoDev Checkout session. Do not share or commit that secret.",
+      "item": [
+        {
+          "name": "Payment intent succeeded",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Stripe-Signature", "value": "{{stripeSignature}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": \"evt_postman_demo\",\n  \"object\": \"event\",\n  \"api_version\": \"2025-11-17.clover\",\n  \"created\": 1760000000,\n  \"data\": {\n    \"object\": {\n      \"id\": \"pi_replace_with_real_payment_intent\",\n      \"object\": \"payment_intent\"\n    }\n  },\n  \"livemode\": false,\n  \"pending_webhooks\": 1,\n  \"request\": { \"id\": null, \"idempotency_key\": null },\n  \"type\": \"payment_intent.succeeded\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/stripe",
+            "description": "Signs the exact raw JSON body using STRIPE_WEBHOOK_SECRET immediately before sending. A real, successful PaymentIntent associated with a MonoDev Checkout session is required for the handler to grant credits."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const secret = pm.collectionVariables.get('stripeWebhookSecret');",
+                  "if (!secret) { throw new Error('Set stripeWebhookSecret to the local STRIPE_WEBHOOK_SECRET before sending this request.'); }",
+                  "const rawBody = pm.request.body.raw;",
+                  "const timestamp = Math.floor(Date.now() / 1000).toString();",
+                  "const signedPayload = timestamp + '.' + rawBody;",
+                  "const signature = CryptoJS.HmacSHA256(signedPayload, secret).toString(CryptoJS.enc.Hex);",
+                  "pm.collectionVariables.set('stripeSignature', 't=' + timestamp + ',v1=' + signature);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Webhook acknowledged', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Receipt confirmed', function () { pm.expect(pm.response.json().received).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
