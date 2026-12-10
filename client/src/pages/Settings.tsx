@@ -1,8 +1,12 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import AccountSection from "@/components/settings/AccountSection";
 import BillingSection from "@/components/settings/BillingSection";
 import UsageSection from "@/components/settings/UsageSection";
+import { authClient } from "@/lib/auth-client";
+import { useNavigate } from "react-router";
+import { toast } from "sonner";
+import { BarChartIcon, CreditCardIcon, UserIcon } from "lucide-react";
 
 type SettingsSection = "account" | "usage" | "billing";
 
@@ -19,6 +23,9 @@ const Settings = () => {
         Set<SettingsSection>
     >(() => new Set(["account"]));
 
+    const { data: session} = authClient.useSession();
+    const navigate = useNavigate();
+
     const openSection = (section: SettingsSection) => {
         setActiveSection(section);
         setVisitedSections((visited) => {
@@ -26,6 +33,13 @@ const Settings = () => {
             return new Set(visited).add(section);
         });
     };
+
+    useEffect(() => {
+            if (!session?.user) {
+                navigate("/");
+                toast.error("Please login to view your project.");
+            }
+        }, [session?.user, navigate]);
 
     return (
         <main className="mx-auto flex min-h-[90vh] w-full max-w-6xl flex-col gap-8 px-4 py-12 md:flex-row md:gap-10">
@@ -49,7 +63,9 @@ const Settings = () => {
                                     : "text-gray-400 hover:bg-white/5 hover:text-white"
                             }`}
                         >
-                            {section.label}
+                          {section.label === "Account" && <span className="flex items-center gap-2"><UserIcon className="h-4 w-4" />Account</span>}
+                          {section.label === "Usage" && <span className="flex items-center gap-2"><BarChartIcon className="h-4 w-4" />Usage</span>}
+                          {section.label === "Billing" && <span className="flex items-center gap-2"><CreditCardIcon className="h-4 w-4" />Billing</span>}
                         </button>
                     ))}
                 </nav>

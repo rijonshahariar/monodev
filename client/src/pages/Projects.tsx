@@ -132,7 +132,7 @@ const Projects = () => {
             navigate("/");
             toast.error("Please login to view your project.");
         }
-    }, [session?.user]);
+    }, [session?.user, ,isPending, navigate]);
 
     useEffect(() => {
         if (project && !project.current_code) {

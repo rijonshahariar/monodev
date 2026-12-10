@@ -1,42 +1,22 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { UserButton } from "@daveyplate/better-auth-ui";
 
 import { authClient } from "@/lib/auth-client";
 import { assets } from "../assets/assets";
-import api from "@/config/axios";
-import { toast } from "sonner";
 
 const Navbar = () => {
     const [menuOpen, setMenuOpen] = useState(false);
-    const [credits, setCredits] = useState(0);
     const navigate = useNavigate();
 
-    const { data: session } = authClient.useSession();
-
-    const getCredits = async () => {
-        try {
-            const { data } = await api.get("/api/user/credits");
-            setCredits(data.credits);
-        } catch (error: any) {
-            toast.error(
-                error?.response?.data?.message ||
-                    error?.message ||
-                    "Something went wrong"
-            );
-            console.error(error);
-        }
-    };
-
-     useEffect(() => {
-            if (session?.user) {
-                getCredits();
-            }
-        }, [session?.user]);
+    const { data: session, isPending: sessionPending } = authClient.useSession();
 
     return (
         <>
-            <nav className="z-50 flex items-center justify-between w-full py-4 px-4 md:px-16 lg:px-24 xl:px-32 backdrop-blur border-b text-white border-slate-800">
+       {!sessionPending && !session?.user && ( <div className="w-full py-2.5 font-medium text-sm text-white text-center bg-gradient-to-r from-emerald-600 to-emerald-800">
+            <p><span className="px-3 py-1 rounded-md text-emerald-600 bg-white mr-2">Launch offer</span>Try Monodev today and get 20 free credits</p>
+        </div>)}
+            <nav className="z-50 flex items-center justify-between w-full py-4 px-4 md:px-16 lg:px-24 xl:px-32 backdrop-blur border-b text-white border-emerald-800">
                 <Link to="/">
                     <img
                         src={assets.logo}
@@ -47,7 +27,7 @@ const Navbar = () => {
 
                 <div className="hidden md:flex items-center gap-8 transition duration-500">
                     <Link to="/" className="hover:text-slate-300 transition">
-                        Home
+                    Home
                     </Link>
                     {session?.user && (
                         <Link
@@ -72,7 +52,12 @@ const Navbar = () => {
                 </div>
 
                 <div className="flex items-center gap-3">
-                    {!session?.user ? (
+                    {sessionPending ? (
+                        <div
+                            className="size-8 rounded-full bg-white/10 animate-pulse"
+                            aria-hidden="true"
+                        />
+                    ) : !session?.user ? (
                         <button
                             onClick={() => navigate("/auth/sign-in")}
                             className="px-6 py-1.5 max-sm:text-sm bg-emerald-600 active:scale-95 hover:bg-emerald-700 transition rounded-md"
@@ -81,12 +66,19 @@ const Navbar = () => {
                         </button>
                     ) : (
                         <>
-                            <button className="bg-white/10 px-5 py-1.5 text-xs sm:text-sm border text-gray-200 rounded-full">
+                            {/* <button className="bg-white/10 px-5 py-1.5 text-xs sm:text-sm border text-gray-200 rounded-full">
                                 Credits :{" "}
                                 <span className="text-emerald-300">
-                                    {credits}
+                                    {creditsLoading ? (
+                                        <Loader2Icon
+                                            className="inline size-3 animate-spin"
+                                            aria-label="Loading credits"
+                                        />
+                                    ) : (
+                                        credits
+                                    )}
                                 </span>
-                            </button>
+                            </button> */}
                             <UserButton size={"icon"} />
                         </>
                     )}

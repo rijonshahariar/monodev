@@ -143,7 +143,45 @@ const Pricing = () => {
                                             />
                                         </svg>
                                         <span className="text-gray-400">
-                                            20 credits included
+                                            20 credits for free
+                                        </span>
+                                    </li>
+                                     <li className="flex items-center">
+                                        <svg
+                                            className="mr-2 h-5 w-5 text-emerald-300"
+                                            xmlns="http://www.w3.org/2000/svg"
+                                            fill="none"
+                                            viewBox="0 0 24 24"
+                                            stroke="currentColor"
+                                        >
+                                            <path
+                                                strokeLinecap="round"
+                                                strokeLinejoin="round"
+                                                strokeWidth="2"
+                                                d="M5 13l4 4L19 7"
+                                            />
+                                        </svg>
+                                        <span className="text-gray-400">
+                                            Upto 4 Creations / Revisions
+                                        </span>
+                                    </li>
+                                     <li className="flex items-center">
+                                        <svg
+                                            className="mr-2 h-5 w-5 text-emerald-300"
+                                            xmlns="http://www.w3.org/2000/svg"
+                                            fill="none"
+                                            viewBox="0 0 24 24"
+                                            stroke="currentColor"
+                                        >
+                                            <path
+                                                strokeLinecap="round"
+                                                strokeLinejoin="round"
+                                                strokeWidth="2"
+                                                d="M5 13l4 4L19 7"
+                                            />
+                                        </svg>
+                                        <span className="text-gray-400">
+                                            Basic AI Model
                                         </span>
                                     </li>
                                 </ul>

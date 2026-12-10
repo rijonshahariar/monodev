@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
     DownloadIcon,
     EllipsisIcon,
@@ -51,7 +51,7 @@ const MyProjects = () => {
     const navigate = useNavigate();
     const { data: session, isPending } = authClient.useSession();
 
-    const fetchProjects = async () => {
+    const fetchProjects = useCallback(async () => {
         try {
             const { data } = await api.get("/api/user/projects");
             setProjects(data.projects);
@@ -65,7 +65,7 @@ const MyProjects = () => {
             console.error(error);
             setLoading(false);
         }
-    };
+    }, []);
 
     const deleteProject = async (projectId: string) => {
         const confirmed = window.confirm(
@@ -156,7 +156,7 @@ const MyProjects = () => {
             navigate("/");
             toast.info("Please login to view your project");
         }
-    }, [session?.user]);
+    }, [session?.user, isPending, navigate, fetchProjects]);
 
     useEffect(() => {
         if (!openMenuId) return;
@@ -180,7 +180,13 @@ const MyProjects = () => {
 
     return (
         <main className="mx-auto min-h-[80vh] max-w-[1400px] px-4 py-10 md:px-8 lg:px-12">
-            <header className="mb-10 flex items-center justify-between gap-4">
+            {loading ? (
+                <div className="flex h-[60vh] items-center justify-center">
+                    <Loader2Icon className="size-7 animate-spin text-emerald-500" />
+                </div>
+            ) : projects.length > 0 ? (
+                <>
+                <header className="mb-10 flex items-center justify-between gap-4">
                 <h1 className="text-3xl font-semibold md:text-5xl">
                     My Projects
                 </h1>
@@ -192,12 +198,6 @@ const MyProjects = () => {
                     Create Project
                 </button>
             </header>
-
-            {loading ? (
-                <div className="flex h-[60vh] items-center justify-center">
-                    <Loader2Icon className="size-7 animate-spin text-emerald-500" />
-                </div>
-            ) : projects.length > 0 ? (
                 <div className="grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
                     {projects.map((project) => (
                         <article
@@ -229,7 +229,7 @@ const MyProjects = () => {
                                         </div>
                                     )}
 
-                                    <button
+                                    {/* <button
                                         type="button"
                                         aria-label={`Delete ${project.name}`}
                                         onClick={() =>
@@ -238,7 +238,7 @@ const MyProjects = () => {
                                         className="pointer-events-auto absolute right-3 top-3 rounded-md border border-white/15 bg-black/50 p-2 text-gray-300 opacity-100 transition hover:border-red-400/50 hover:text-red-400 md:opacity-0 md:group-hover:opacity-100 md:focus-visible:opacity-100"
                                     >
                                         <Trash2Icon size={18} />
-                                    </button>
+                                    </button> */}
                                 </div>
 
                                 <div className="mt-3 flex items-start justify-between gap-3">
@@ -362,6 +362,7 @@ const MyProjects = () => {
                         </article>
                     ))}
                 </div>
+                </>
             ) : (
                 <div className="flex min-h-[60vh] flex-col items-center justify-center">
                     <h2 className="text-2xl font-semibold text-gray-300">

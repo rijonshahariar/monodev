@@ -14,6 +14,7 @@ import AuthPage from "./pages/auth/AuthPage";
 import Settings from "./pages/Settings";
 import Loading from "./pages/Loading";
 import Footer from "./components/Footer";
+import NotFound from "./pages/NotFound";
 
 const App = () => {
     const { pathname } = useLocation();
@@ -31,7 +32,7 @@ const App = () => {
     const hideFooter =
         (pathname.startsWith("/projects/") && pathname !== "/projects") ||
         pathname.startsWith("/preview/") ||
-        pathname.startsWith("/view/") || pathname === "/";
+        pathname.startsWith("/view/");
 
     return (
         <div>
@@ -52,6 +53,7 @@ const App = () => {
                 <Route path="/auth/:pathname" element={<AuthPage />} />
                 <Route path="/account/settings" element={<Settings />} />
                 <Route path="/loading" element={<Loading />} />
+                <Route path="*" element={<NotFound />} />
             </Routes>
             {!hideFooter && <Footer />}
         </div>
