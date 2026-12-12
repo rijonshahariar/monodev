@@ -5,16 +5,31 @@ import { toast } from "sonner";
 
 import type { Project } from "../types";
 import api from "@/config/axios";
+import {
+    fetchCachedData,
+    getCachedData,
+} from "@/lib/data-cache";
+
+const COMMUNITY_CACHE_KEY = "community:projects";
+const COMMUNITY_CACHE_TTL_MS = 60 * 1000;
 
 const Community = () => {
-    const [loading, setLoading] = useState(true);
-    const [projects, setProjects] = useState<Project[]>([]);
+    const cachedProjects = getCachedData<Project[]>(COMMUNITY_CACHE_KEY);
+    const [loading, setLoading] = useState(!cachedProjects);
+    const [projects, setProjects] = useState<Project[]>(cachedProjects ?? []);
     const navigate = useNavigate();
 
     const fetchProjects = async () => {
         try {
-            const { data } = await api.get(`/api/project/published`);
-            setProjects(data.projects);
+            const data = await fetchCachedData(
+                COMMUNITY_CACHE_KEY,
+                async () => {
+                    const response = await api.get(`/api/project/published`);
+                    return response.data.projects as Project[];
+                },
+                COMMUNITY_CACHE_TTL_MS
+            );
+            setProjects(data);
             setLoading(false);
         } catch (error: any) {
             toast.error(

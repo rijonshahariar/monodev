@@ -11,6 +11,7 @@ import { toast } from "sonner";
 
 import type { Message, Project, Version } from "../types";
 import api from "@/config/axios";
+import { invalidateCachedData } from "@/lib/data-cache";
 
 interface SidebarProps {
     isMenuOpen: boolean;
@@ -64,6 +65,8 @@ const Sidebar = ({
             setProject(data2.project);
 
             toast.success(data.message);
+            invalidateCachedData("my-projects:");
+            invalidateCachedData("community:");
 
             setIsGenerating(false);
         } catch (error: any) {
@@ -95,6 +98,8 @@ const Sidebar = ({
             fetchProject();
 
             toast.success(data.message);
+            invalidateCachedData("my-projects:");
+            invalidateCachedData("community:");
 
             setInput("");
             clearInterval(interval);

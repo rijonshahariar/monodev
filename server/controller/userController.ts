@@ -396,6 +396,7 @@ export const getUserProjects = async (req: Request, res: Response) => {
             take: pageSize,
         });
 
+        res.set("Cache-Control", "private, no-store");
         res.json({
             projects,
             pagination: { page, pageSize, totalProjects, totalPages },

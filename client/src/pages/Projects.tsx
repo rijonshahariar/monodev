@@ -23,6 +23,7 @@ import ProjectPreview, {
 } from "../components/ProjectPreview";
 import api from "@/config/axios";
 import { authClient } from "@/lib/auth-client";
+import { invalidateCachedData } from "@/lib/data-cache";
 
 const Projects = () => {
     const { projectId } = useParams();
@@ -66,6 +67,7 @@ const Projects = () => {
                 code,
             });
             toast.success(data.message);
+            invalidateCachedData("my-projects:");
         } catch (error: any) {
             toast.error(
                 error?.response?.data?.message ||
@@ -101,6 +103,8 @@ const Projects = () => {
                 `/api/user/publish-toggle/${projectId}`
             );
             toast.success(data.message);
+            invalidateCachedData("community:");
+            invalidateCachedData("my-projects:");
             setProject((prev) =>
                 prev ? { ...prev, isPublished: !prev.isPublished } : null
             );

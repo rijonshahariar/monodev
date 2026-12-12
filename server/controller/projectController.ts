@@ -437,6 +437,10 @@ export const getPublishedProjects = async (req: Request, res: Response) => {
             },
         });
 
+        res.set(
+            "Cache-Control",
+            "public, max-age=60, stale-while-revalidate=300"
+        );
         res.json({ projects });
     } catch (error: any) {
         console.error(

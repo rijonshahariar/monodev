@@ -2,6 +2,7 @@ import FAQ from "@/components/FAQ";
 import Features from "@/components/Features";
 import api from "@/config/axios";
 import { authClient } from "@/lib/auth-client";
+import { invalidateCachedData } from "@/lib/data-cache";
 
 import { Loader2Icon } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
@@ -44,6 +45,7 @@ const Home = () => {
             });
 
             setLoading(false);
+            invalidateCachedData("my-projects:");
 
             navigate(`/projects/${data.projectId}`);
         } catch (error: any) {

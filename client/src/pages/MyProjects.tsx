@@ -15,6 +15,14 @@ import { toast } from "sonner";
 import type { Project } from "../types";
 import api from "@/config/axios";
 import { authClient } from "@/lib/auth-client";
+import {
+    fetchCachedData,
+    getCachedData,
+    invalidateCachedData,
+} from "@/lib/data-cache";
+
+const MY_PROJECTS_CACHE_PREFIX = "my-projects:";
+const MY_PROJECTS_CACHE_TTL_MS = 60 * 1000;
 
 const formatRelativeDate = (dateValue: string) => {
     const timestamp = new Date(dateValue).getTime();
@@ -54,12 +62,36 @@ const MyProjects = () => {
     const { data: session, isPending } = authClient.useSession();
 
     const fetchProjects = useCallback(async () => {
+        if (!session?.user?.id) return;
+
+        const cacheKey = `${MY_PROJECTS_CACHE_PREFIX}${session.user.id}:page:${page}`;
+        const cached = getCachedData<{
+            projects: Project[];
+            totalPages: number;
+        }>(cacheKey);
+
+        if (cached) {
+            setProjects(cached.projects);
+            setTotalPages(cached.totalPages);
+            setLoading(false);
+        }
+
         try {
-            const { data } = await api.get("/api/user/projects", {
-                params: { page },
-            });
-            setProjects(data.projects);
-            setTotalPages(data.pagination.totalPages);
+            const result = await fetchCachedData(
+                cacheKey,
+                async () => {
+                    const { data } = await api.get("/api/user/projects", {
+                        params: { page },
+                    });
+                    return {
+                        projects: data.projects as Project[],
+                        totalPages: data.pagination.totalPages as number,
+                    };
+                },
+                MY_PROJECTS_CACHE_TTL_MS
+            );
+            setProjects(result.projects);
+            setTotalPages(result.totalPages);
             setLoading(false);
         } catch (error: any) {
             toast.error(
@@ -70,7 +102,7 @@ const MyProjects = () => {
             console.error(error);
             setLoading(false);
         }
-    }, [page]);
+    }, [page, session?.user?.id]);
 
     const deleteProject = async (projectId: string) => {
         const confirmed = window.confirm(
@@ -84,6 +116,7 @@ const MyProjects = () => {
             );
 
             toast.success(data.message);
+            invalidateCachedData(MY_PROJECTS_CACHE_PREFIX);
             if (projects.length === 1 && page > 1) {
                 setLoading(true);
                 setPage((current) => current - 1);
@@ -117,6 +150,7 @@ const MyProjects = () => {
                         : currentProject
                 )
             );
+            invalidateCachedData(MY_PROJECTS_CACHE_PREFIX);
             toast.success(data.message);
         } catch (error: any) {
             toast.error(
