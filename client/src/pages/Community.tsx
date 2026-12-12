@@ -77,13 +77,13 @@ const Community = () => {
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     key={project.id}
-                                    className="group relative mx-auto block w-full max-w-[290px] overflow-hidden rounded-2xl border border-gray-700/80 bg-gray-900/70 shadow-[0_10px_30px_rgba(0,0,0,0.2)] transition-all duration-300 hover:-translate-y-1 hover:border-emerald-500 hover:shadow-[0_20px_40px_rgba(99,102,241,0.18)]"
+                                    className="group relative mx-auto block w-full  overflow-hidden rounded-2xl border border-gray-700/80 bg-gray-900/70 shadow-[0_10px_30px_rgba(0,0,0,0.2)] transition-all duration-300 hover:-translate-y-1 hover:border-emerald-500 hover:shadow-[0_20px_40px_rgba(99,102,241,0.18)]"
                                 >
-                                    <div className="relative h-[310px] overflow-hidden bg-gradient-to-br from-gray-900 via-gray-800 to-gray-950">
+                                    <div className="relative h-[310px] w-full overflow-hidden bg-gradient-to-br from-gray-900 via-gray-800 to-gray-950">
                                         {project.current_code ? (
                                             <iframe
                                                 srcDoc={project.current_code}
-                                                className="absolute inset-0 h-[800px] w-[1200px] origin-top-left scale-[0.25] cursor-pointer select-none pointer-events-none"
+                                                className="absolute inset-0 h-[800px] w-[1200px] origin-top-left scale[0.5] md:scale-[0.25] cursor-pointer select-none pointer-events-none"
                                                 sandbox="allow-scripts allow-same-origin"
                                                 title={project.name}
                                             />

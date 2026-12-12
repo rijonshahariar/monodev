@@ -15,7 +15,7 @@ const Footer = () => {
                     <div className="flex items-start">
                         <img
                             src={assets.logo}
-                            alt="AI Site Builder Logo"
+                            alt="Monodev Logo"
                             className="h-5 sm:h-7"
                         />
                     </div>
@@ -23,7 +23,7 @@ const Footer = () => {
                         Build beautiful, functional websites, without writing code
                     </p>
                     <span className="mt-4 text-neutral-200 text-md flex items-center">
-                        Made by Rijon with
+                        Made by <a href="https://github.com/rijonshahariar" className="text-emerald-500 mx-1 hover:text-foreground transition-all duration-300"> Rijon </a> with
                         <Heart className="w-3.5 h-3.5 ml-1 fill-primary text-primary" />
                     </span>
                 </div>
