@@ -45,6 +45,8 @@ DATABASE_URL=postgresql://USER:PASSWORD@localhost:5432/monodev
 TRUSTED_ORIGINS=http://localhost:5173,http://localhost:3000
 BETTER_AUTH_URL=http://localhost:3000
 BETTER_AUTH_SECRET=replace-with-a-long-random-secret
+GOOGLE_CLIENT_ID=replace-with-google-oauth-client-id
+GOOGLE_CLIENT_SECRET=replace-with-google-oauth-client-secret
 OPENROUTER_API_KEY=replace-with-your-openrouter-key
 STRIPE_SECRET_KEY=replace-with-your-stripe-secret-key
 STRIPE_WEBHOOK_SECRET=replace-with-your-stripe-webhook-signing-secret
@@ -74,6 +76,7 @@ In a second terminal, create `client/.env`:
 
 ```dotenv
 VITE_BASE_URL=http://localhost:3000
+VITE_CLIENT_URL=http://localhost:5173
 ```
 
 Then install dependencies and start the Vite development server:
@@ -85,6 +88,8 @@ npm run dev
 ```
 
 Open the local URL printed by Vite (typically `http://localhost:5173`). Ensure the client origin is included in the server's `TRUSTED_ORIGINS`.
+
+For production, set `VITE_CLIENT_URL` to the deployed client origin, include that origin in the server's `TRUSTED_ORIGINS`, and set `BETTER_AUTH_URL` to the API origin. In Google Cloud Console, register `<BETTER_AUTH_URL>/api/auth/callback/google` as an authorized redirect URI. Apply database migrations to the production database with `npx prisma migrate deploy` from `server` before testing Google sign-in.
 
 ## API and Postman
 

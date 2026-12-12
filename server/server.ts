@@ -11,9 +11,13 @@ import { stripeWebhook } from "./controller/stripeWebhook.js";
 const app = express();
 
 const port = 3000;
+const trustedOrigins =
+    process.env.TRUSTED_ORIGINS?.split(",")
+        .map((origin) => origin.trim())
+        .filter(Boolean) || [];
 
 const corsOption: CorsOptions = {
-    origin: process.env.TRUSTED_ORIGINS?.split(",") || [],
+    origin: trustedOrigins,
     credentials: true,
 };
 
