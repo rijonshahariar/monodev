@@ -191,7 +191,7 @@ const MyProjects = () => {
         <main className="mx-auto min-h-[80vh] max-w-[1400px] px-4 py-10 md:px-8 lg:px-12">
             {loading ? (
                 <div className="flex h-[60vh] items-center justify-center">
-                    <Loader2Icon className="size-7 animate-spin text-emerald-500" />
+                    <Loader2Icon className="size-15 animate-spin text-emerald-500" />
                 </div>
             ) : projects.length > 0 ? (
                 <>

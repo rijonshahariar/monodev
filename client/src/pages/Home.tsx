@@ -81,13 +81,13 @@ const Home = () => {
 
     return (
         <section className="flex flex-col items-center text-white text-sm pb-20 px-4 font-poppins">
-            
-             <div className="flex flex-wrap items-center justify-center gap-2 px-2 py-2 mt-24 md:mt-30 rounded-full border border-white/15">
-              <div className='flex items-center gap-2 rounded-full px-1.5'>
-                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path fillRule="evenodd" clipRule="evenodd" d="M5 4a.75.75 0 0 1 .738.616l.252 1.388A1.25 1.25 0 0 0 6.996 7.01l1.388.252a.75.75 0 0 1 0 1.476l-1.388.252A1.25 1.25 0 0 0 5.99 9.996l-.252 1.388a.75.75 0 0 1-1.476 0L4.01 9.996A1.25 1.25 0 0 0 3.004 8.99l-1.388-.252a.75.75 0 0 1 0-1.476l1.388-.252A1.25 1.25 0 0 0 4.01 6.004l.252-1.388A.75.75 0 0 1 5 4m7-3a.75.75 0 0 1 .72.544l.196.682c.118.415.443.74.858.858l.682.195a.75.75 0 0 1 0 1.442l-.682.195a1.25 1.25 0 0 0-.858.858l-.195.682a.75.75 0 0 1-1.442 0l-.195-.682a1.25 1.25 0 0 0-.858-.858l-.682-.195a.75.75 0 0 1 0-1.442l.682-.195a1.25 1.25 0 0 0 .858-.858l.195-.682a.75.75 0 0 1 .72-.544m-2 10a.75.75 0 0 1 .728.568.97.97 0 0 0 .704.704.75.75 0 0 1 0 1.456.97.97 0 0 0-.704.704.75.75 0 0 1-1.456 0 .97.97 0 0 0-.704-.704.75.75 0 0 1 0-1.456.97.97 0 0 0 .704-.704A.75.75 0 0 1 10 11" fill="#ffffff" /></svg>
-                <p className='text-sm text-emerald-300'>New</p>
-              </div>
-              <p className="text-sm flex items-center justify-center gap-2 pr-3">Mono 2.0 is here. <span className='text-emerald-300'>Try it now</span> <svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M.75 5.582h10M6.861.75l3.889 4.835-3.889 4.835" stroke="#5ee9b5" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg></p>
+
+            <div className="flex flex-wrap items-center justify-center gap-2 px-2 py-2 mt-24 md:mt-30 rounded-full border border-white/15">
+                <div className='flex items-center gap-2 rounded-full px-1.5'>
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path fillRule="evenodd" clipRule="evenodd" d="M5 4a.75.75 0 0 1 .738.616l.252 1.388A1.25 1.25 0 0 0 6.996 7.01l1.388.252a.75.75 0 0 1 0 1.476l-1.388.252A1.25 1.25 0 0 0 5.99 9.996l-.252 1.388a.75.75 0 0 1-1.476 0L4.01 9.996A1.25 1.25 0 0 0 3.004 8.99l-1.388-.252a.75.75 0 0 1 0-1.476l1.388-.252A1.25 1.25 0 0 0 4.01 6.004l.252-1.388A.75.75 0 0 1 5 4m7-3a.75.75 0 0 1 .72.544l.196.682c.118.415.443.74.858.858l.682.195a.75.75 0 0 1 0 1.442l-.682.195a1.25 1.25 0 0 0-.858.858l-.195.682a.75.75 0 0 1-1.442 0l-.195-.682a1.25 1.25 0 0 0-.858-.858l-.682-.195a.75.75 0 0 1 0-1.442l.682-.195a1.25 1.25 0 0 0 .858-.858l.195-.682a.75.75 0 0 1 .72-.544m-2 10a.75.75 0 0 1 .728.568.97.97 0 0 0 .704.704.75.75 0 0 1 0 1.456.97.97 0 0 0-.704.704.75.75 0 0 1-1.456 0 .97.97 0 0 0-.704-.704.75.75 0 0 1 0-1.456.97.97 0 0 0 .704-.704A.75.75 0 0 1 10 11" fill="#ffffff" /></svg>
+                    <p className='text-sm text-emerald-300'>New</p>
+                </div>
+                <p className="text-sm flex items-center justify-center gap-2 pr-3">Mono 2.0 is here. <span className='text-emerald-300'>Try it now</span> <svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M.75 5.582h10M6.861.75l3.889 4.835-3.889 4.835" stroke="#5ee9b5" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg></p>
             </div>
 
             <h1 className="text-center text-[40px] leading-[48px] md:text-6xl md:leading-[70px] mt-4 font-semibold max-w-3xl">
@@ -101,7 +101,7 @@ const Home = () => {
 
             <form
                 onSubmit={onSubmitHandler}
-                className="bg-white/10 max-w-2xl w-full rounded-xl p-4 mt-10 border border-emerald-600/70 focus-within:ring-2 ring-emerald-500 transition-all"
+                className="bg-white/10 max-w-4xl w-full rounded-xl p-4 mt-10 border border-emerald-600/70 focus-within:ring-2 ring-emerald-500 transition-all"
             >
                 <textarea
 
@@ -156,10 +156,10 @@ const Home = () => {
                 />
             </div>
 
-            <div className="relative mt-14 w-full max-w-[950px] lg:max-w-5xl px-4">
-                    <div className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-[100%] max-w-6xl h-34 bg-emerald-500 blur-[100px] z-0"></div>
-                    <img style={{ transform: "perspective(1000px) rotateX(30deg) scale(0.9)" }} className="relative z-10 w-full origin-top rounded-xl object-cover object-top transition-all duration-300 ease-out" src={"/hero_image.png"} alt="" />
-                </div>
+            <div className="relative hidden md:block mt-14 w-full max-w-[950px] lg:max-w-5xl px-4">
+                <div className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-[100%] max-w-6xl h-34 bg-emerald-500 blur-[100px] z-0"></div>
+                <img style={{ transform: "perspective(1000px) rotateX(30deg) scale(0.9)" }} className="relative z-10 w-full origin-top rounded-xl object-cover object-top transition-all duration-300 ease-out" src={"/hero_image.png"} alt="" />
+            </div>
             <Features />
             <FAQ />
         </section>

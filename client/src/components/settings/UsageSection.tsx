@@ -55,24 +55,22 @@ const UsageSection = () => {
                 </p>
             </div>
             <div className="mt-6 rounded-lg bg-black/10 p-6 text-white ring ring-emerald-950">
+                <p className="text-sm text-gray-400">
+                    Available credits
+                </p>
                 {isPending || isLoading ? (
-                    <p className="text-sm text-gray-400">
-                        Loading credit balance...
-                    </p>
+                    <div className="flex items-center mt-2 space-x-2">
+                        <div className="space-y-2">
+                            <div className="animate-pulse rounded-md bg-gray-500 h-8 w-[200px]"> </div>
+                        </div>
+                    </div>
                 ) : error ? (
                     <p className="text-sm text-gray-400">{error}</p>
                 ) : (
-                    <>
-                        <p className="text-sm text-gray-400">
-                            Available credits
-                        </p>
-                        <p className="mt-2 text-4xl font-semibold text-emerald-300">
-                            {credits}
-                        </p>
-                        <p className="mt-3 text-sm text-gray-400">
-                            Project creation and revision each use 5 credits.
-                        </p>
-                    </>
+                    <p className="mt-2 text-4xl font-semibold text-emerald-300">
+                        {credits}
+                    </p>
+
                 )}
             </div>
         </section>

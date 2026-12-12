@@ -70,9 +70,13 @@ const BillingSection = () => {
             </div>
             <div className="mt-6 rounded-lg bg-black/10 p-6 text-white ring ring-emerald-950">
                 {isPending || isLoading ? (
-                    <p className="text-sm text-gray-400">
-                        Loading transactions...
-                    </p>
+                    <div className="flex items-center space-x-2">
+                        <div className="space-y-2">
+                            <div className="animate-pulse rounded-md bg-gray-500 h-4 w-[200px]"> </div>
+                            <div className="animate-pulse rounded-md bg-gray-500 h-4 w-[170px]"> </div>
+                        </div>
+                    </div>
+
                 ) : error ? (
                     <p className="text-sm text-gray-400">{error}</p>
                 ) : transactions.length === 0 ? (

@@ -254,7 +254,7 @@ const Sidebar = ({
                             className="absolute bottom-2.5 right-2.5 rounded-full p-1 bg-linear-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white transition-colors disabled:opacity-60"
                         >
                             {isGenerating ? (
-                                <Loader2Icon className="size-7 p-1.5 animate-spin text-white" />
+                                <Loader2Icon className="size-15 p-1.5 animate-spin text-white" />
                             ) : (
                                 <SendIcon className="size-7 p-1.5 text-white" />
                             )}

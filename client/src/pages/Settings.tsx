@@ -23,7 +23,7 @@ const Settings = () => {
         Set<SettingsSection>
     >(() => new Set(["account"]));
 
-    const { data: session} = authClient.useSession();
+    const { data: session, isPending} = authClient.useSession();
     const navigate = useNavigate();
 
     const openSection = (section: SettingsSection) => {
@@ -35,7 +35,7 @@ const Settings = () => {
     };
 
     useEffect(() => {
-            if (!session?.user) {
+            if (!session?.user && !isPending) {
                 navigate("/");
                 toast.error("Please login to view your project.");
             }

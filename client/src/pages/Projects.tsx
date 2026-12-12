@@ -144,7 +144,7 @@ const Projects = () => {
     if (loading) {
         return (
             <div className="flex items-center justify-center h-screen">
-                <Loader2Icon className="size-7 animate-spin text-emerald-700" />
+                <Loader2Icon className="size-15 animate-spin text-emerald-700" />
             </div>
         );
     }
