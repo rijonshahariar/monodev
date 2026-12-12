@@ -13,7 +13,7 @@ const Navbar = () => {
 
     return (
         <>
-       {!sessionPending && !session?.user && ( <div className="w-full py-2.5 font-medium text-sm text-white text-center bg-gradient-to-r from-emerald-600 to-emerald-800">
+       {!session?.user && ( <div className="w-full py-2.5 font-medium text-sm text-white text-center bg-gradient-to-r from-emerald-600 to-emerald-800">
             <p><span className="px-3 py-1 rounded-md text-emerald-600 bg-white mr-2">Launch offer</span>Try Monodev today and get 20 free credits</p>
         </div>)}
             <nav className="z-50 flex items-center justify-between w-full py-4 px-4 md:px-16 lg:px-24 xl:px-32 backdrop-blur border-b text-white border-emerald-800">

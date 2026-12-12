@@ -133,27 +133,27 @@ const Home = () => {
             <div className="brightness-0 invert flex flex-wrap items-center justify-center gap-16 md:gap-20 mx-auto mt-16">
                 <img
                     className="max-w-28 md:max-w-32"
-                    src="/src/assets/driftlab.svg"
+                    src="./driftlab.svg"
                     alt="Framer logo"
                 />
                 <img
                     className="max-w-28 md:max-w-32"
-                    src="/src/assets/mapple.svg"
+                    src="./mapple.svg"
                     alt="Huawei logo"
                 />
                 <img
                     className="max-w-28 md:max-w-32"
-                    src="/src/assets/novalink.svg"
+                    src="./novalink.svg"
                     alt="Instagram logo"
                 />
                 <img
                     className="max-w-28 md:max-w-32"
-                    src="/src/assets/splash.svg"
+                    src="./splash.svg"
                     alt="Microsoft logo"
                 />
                 <img
                     className="max-w-28 md:max-w-32"
-                    src="/src/assets/layergrid.svg"
+                    src="./layergrid.svg"
                     alt="Walmart logo"
                 />
             </div>
