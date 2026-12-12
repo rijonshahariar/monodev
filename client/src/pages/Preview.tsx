@@ -4,7 +4,7 @@ import { useParams } from "react-router-dom";
 import { toast } from "sonner";
 
 import ProjectPreview from "../components/ProjectPreview";
-import type { Project } from "../types";
+import type { Project, Version } from "../types";
 import api from "@/config/axios";
 import { authClient } from "@/lib/auth-client";
 

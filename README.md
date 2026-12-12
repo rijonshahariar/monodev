@@ -43,7 +43,7 @@ Create `server/.env` with the following values. Keep real credentials out of Git
 ```dotenv
 DATABASE_URL=postgresql://USER:PASSWORD@localhost:5432/monodev
 TRUSTED_ORIGINS=http://localhost:5173,http://localhost:3000
-BETTER_AUTH_URL=http://localhost:3000
+BETTER_AUTH_URL=http://localhost:5173
 BETTER_AUTH_SECRET=replace-with-a-long-random-secret
 GOOGLE_CLIENT_ID=replace-with-google-oauth-client-id
 GOOGLE_CLIENT_SECRET=replace-with-google-oauth-client-secret
@@ -72,14 +72,7 @@ The API listens at `http://localhost:3000`.
 
 ### 2. Configure and run the client
 
-In a second terminal, create `client/.env`:
-
-```dotenv
-VITE_BASE_URL=http://localhost:3000
-VITE_CLIENT_URL=http://localhost:5173
-```
-
-Then install dependencies and start the Vite development server:
+The Vite dev server proxies `/api` requests to `http://localhost:3000`, so no API base URL is needed in the client environment. Install dependencies and start the Vite development server:
 
 ```powershell
 cd client
@@ -89,7 +82,7 @@ npm run dev
 
 Open the local URL printed by Vite (typically `http://localhost:5173`). Ensure the client origin is included in the server's `TRUSTED_ORIGINS`.
 
-For production, set `VITE_CLIENT_URL` to the deployed client origin, include that origin in the server's `TRUSTED_ORIGINS`, and set `BETTER_AUTH_URL` to the API origin. In Google Cloud Console, register `<BETTER_AUTH_URL>/api/auth/callback/google` as an authorized redirect URI. Apply database migrations to the production database with `npx prisma migrate deploy` from `server` before testing Google sign-in.
+For production, the client uses a same-origin `/api` proxy (configured in `client/vercel.json`) to forward API and auth requests to the server. If deploying the client somewhere other than Vercel, configure an equivalent proxy. Set the server's `BETTER_AUTH_URL` to the deployed **client origin** and include that origin in `TRUSTED_ORIGINS`. In Google Cloud Console, register `<BETTER_AUTH_URL>/api/auth/callback/google` as an authorized redirect URI. Apply database migrations to the production database with `npx prisma migrate deploy` from `server` before testing Google sign-in.
 
 ## API and Postman
 

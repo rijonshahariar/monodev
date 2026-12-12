@@ -6,7 +6,6 @@ import {
     EyeIcon,
     EyeOffIcon,
     FullscreenIcon,
-    GlobeIcon,
     LaptopIcon,
     Loader2Icon,
     MessageSquareIcon,

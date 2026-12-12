@@ -7,7 +7,9 @@ const trustedOrigins =
     process.env.TRUSTED_ORIGINS?.split(",")
         .map((origin) => origin.trim())
         .filter(Boolean) || [];
-const isProduction = process.env.NODE_ENV === "production";
+const useSecureCookies =
+    process.env.BETTER_AUTH_URL?.startsWith("https://") ||
+    process.env.NODE_ENV === "production";
 
 export const auth = betterAuth({
     database: prismaAdapter(prisma, {
@@ -32,8 +34,8 @@ export const auth = betterAuth({
     secret: process.env.BETTER_AUTH_SECRET!,
     advanced: {
         defaultCookieAttributes: {
-            secure: isProduction,
-            sameSite: isProduction ? "none" : "lax",
+            secure: useSecureCookies,
+            sameSite: useSecureCookies ? "none" : "lax",
         },
         cookies: {
             session_token: {
