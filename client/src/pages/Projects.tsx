@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import {
     ArrowBigDownDashIcon,
@@ -39,21 +39,41 @@ const Projects = () => {
     const [isSaving, setIsSaving] = useState(false);
     const previewRef = useRef<ProjectPreviewRef>(null);
 
-    const fetchProject = async () => {
+    const fetchRequestRef = useRef<Promise<void> | null>(null);
+
+    const fetchProject = useCallback(async () => {
+        if (fetchRequestRef.current) return fetchRequestRef.current;
+
         try {
-            const { data } = await api.get(`/api/user/project/${projectId}`);
-            setProject(data.project);
-            setIsGenerating(data.project.current_code ? false : true);
-            setLoading(false);
+            const request = api.get(`/api/user/project/${projectId}`);
+            const promise = request
+                .then(({ data }) => {
+                    setProject(data.project);
+                    setLoading(false);
+                    if (!data.project.current_code) {
+                        setIsGenerating(true);
+                    } else {
+                        setIsGenerating(false);
+                    }
+                })
+                .catch((error: any) => {
+                    toast.error(
+                        error?.response?.data?.message ||
+                        error.message ||
+                        "Something went wrong"
+                    );
+                    console.error(error);
+                })
+                .finally(() => {
+                    fetchRequestRef.current = null;
+                });
+
+            fetchRequestRef.current = promise;
+            await promise;
         } catch (error: any) {
-            toast.error(
-                error?.response?.data?.message ||
-                error.message ||
-                "Something went wrong"
-            );
-            console.error(error);
+            // Handled by the promise request above.
         }
-    };
+    }, [projectId]);
 
     const saveProject = async () => {
         if (!previewRef.current) return;
@@ -136,14 +156,45 @@ const Projects = () => {
             navigate("/");
             toast.error("Please login to view your project.");
         }
-    }, [session?.user, ,isPending, navigate]);
+    }, [session?.user, isPending, navigate, fetchProject]);
 
     useEffect(() => {
-        if (project && !project.current_code) {
-            const intervalId = setInterval(fetchProject, 10000);
-            return () => clearInterval(intervalId);
-        }
-    }, [project]);
+        if (!project || project.current_code || document.hidden) return;
+
+        let timeoutId: number | undefined;
+        let cancelled = false;
+
+        const pollProject = async () => {
+            timeoutId = undefined;
+            if (cancelled || document.hidden) return;
+            await fetchProject();
+            if (!cancelled) {
+                timeoutId = window.setTimeout(pollProject, 10000);
+            }
+        };
+
+        const handleVisibilityChange = () => {
+            if (document.hidden) {
+                if (timeoutId !== undefined) {
+                    window.clearTimeout(timeoutId);
+                    timeoutId = undefined;
+                }
+            } else if (timeoutId === undefined) {
+                void pollProject();
+            }
+        };
+
+        timeoutId = window.setTimeout(pollProject, 10000);
+        document.addEventListener("visibilitychange", handleVisibilityChange);
+
+        return () => {
+            cancelled = true;
+            if (timeoutId !== undefined) {
+                window.clearTimeout(timeoutId);
+            }
+            document.removeEventListener("visibilitychange", handleVisibilityChange);
+        };
+    }, [project?.id, project?.current_code, fetchProject]);
 
     if (loading) {
         return (
